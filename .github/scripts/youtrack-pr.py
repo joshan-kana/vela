@@ -1,0 +1,240 @@
+"""Associate a GitHub pull request with its Vela work item."""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import urllib.parse
+import urllib.request
+
+BASE = "https://infrastructure.youtrack.cloud"
+ISSUE_URL = BASE + "/issue/"
+LINK = re.compile(
+    r"https://infrastructure\.youtrack\.cloud/issue/(vela-[1-9][0-9]*)\b", re.IGNORECASE
+)
+TITLE = re.compile(r"^(vela-[1-9][0-9]*): ", re.IGNORECASE)
+
+
+def github(*args):
+    return json.loads(
+        subprocess.check_output(
+            [
+                "gh",
+                "pr",
+                "view",
+                os.environ["PR_NUMBER"],
+                "--repo",
+                os.environ["GITHUB_REPOSITORY"],
+                "--json",
+                *args,
+            ]
+        )
+    )
+
+
+def youtrack(path, method="GET", data=None):
+    request = urllib.request.Request(
+        BASE + path,
+        headers={
+            "Authorization": "Bearer " + os.environ["YOUTRACK_TOKEN"],
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        },
+        method=method,
+        data=json.dumps(data).encode() if data is not None else None,
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
+def existing_issue(source):
+    offset = 0
+    while True:
+        query = urllib.parse.urlencode(
+            {
+                "query": "project: vela",
+                "fields": "idReadable,description",
+                "$top": 100,
+                "$skip": offset,
+            }
+        )
+        issues = youtrack("/api/issues?" + query)
+        for issue in issues:
+            if re.search(
+                r"^Source PR: " + re.escape(source) + r"$",
+                issue.get("description") or "",
+                re.MULTILINE,
+            ):
+                return issue["idReadable"]
+        if len(issues) < 100:
+            return None
+        offset += len(issues)
+
+
+def preserve_description(issue_id, source, original):
+    content = LINK.sub("", original).strip()
+    if not content:
+        return
+    marker = "Original PR description from " + source
+    query = urllib.parse.urlencode({"fields": "text", "$top": 100})
+    comments = youtrack(f"/api/issues/{issue_id}/comments?{query}")
+    if not any(marker in (comment.get("text") or "") for comment in comments):
+        youtrack(
+            f"/api/issues/{issue_id}/comments?fields=id",
+            "POST",
+            {"text": marker + "\n\n" + content},
+        )
+
+
+def link_review(issue_id, number, source):
+    issue = youtrack(f"/api/issues/{issue_id}?fields=description")
+    description = issue.get("description") or ""
+    backlink = f"- [PR #{number}]({source})"
+    additions = []
+    if not re.search(
+        r"^Source PR: https://github\.com/[^\s]+$", description, re.MULTILINE
+    ):
+        additions.append("Source PR: " + source)
+    if backlink not in description:
+        if "Code reviews\n" not in description:
+            additions.append("Code reviews\n")
+        additions.append(backlink)
+    if additions:
+        description = description.rstrip() + "\n\n" + "\n\n".join(additions)
+        youtrack(
+            f"/api/issues/{issue_id}?fields=idReadable",
+            "POST",
+            {"description": description},
+        )
+
+
+def sync_review_status(issue_id, source, event):
+    transitions = {
+        "ready_for_review": ("In Progress", "Review"),
+        "converted_to_draft": ("Review", "In Progress"),
+    }
+    if event not in transitions:
+        return
+
+    issue = youtrack(
+        f"/api/issues/{issue_id}?fields=description,customFields(name,value(name))"
+    )
+    if not re.search(
+        r"^Source PR: " + re.escape(source) + r"$",
+        issue.get("description") or "",
+        re.MULTILINE,
+    ):
+        return
+
+    current, target = transitions[event]
+    if not any(
+        field["name"] == "Status" and (field.get("value") or {}).get("name") == current
+        for field in issue.get("customFields") or []
+    ):
+        return
+
+    youtrack(
+        f"/api/issues/{issue_id}?fields=idReadable",
+        "POST",
+        {
+            "customFields": [
+                {
+                    "name": "Status",
+                    "$type": "StateIssueCustomField",
+                    "value": {"name": target},
+                }
+            ],
+        },
+    )
+
+
+def link(number, review_event=None):
+    os.environ["PR_NUMBER"] = str(number)
+    pr = github("title,body,isDraft,url")
+    source = pr["url"]
+    body = pr.get("body") or ""
+    linked = LINK.fullmatch(body.strip())
+    titled = TITLE.match(pr["title"])
+    legacy = sorted(
+        {
+            match.lower()
+            for match in re.findall(r"\bvela-[1-9][0-9]*\b", pr["title"], re.IGNORECASE)
+        }
+    )
+    issue_id = (
+        (linked.group(1) if linked else None)
+        or (titled.group(1) if titled else None)
+        or (legacy[0] if len(legacy) == 1 else None)
+        or existing_issue(source)
+    )
+
+    if not issue_id:
+        description = body.strip()
+        if description:
+            description += "\n\n"
+        issue = youtrack(
+            "/api/issues?fields=idReadable",
+            "POST",
+            {
+                "project": {"id": "0-7"},
+                "summary": pr["title"],
+                "description": description + "Source PR: " + source,
+                "customFields": [
+                    {
+                        "name": "Status",
+                        "$type": "StateIssueCustomField",
+                        "value": {"name": "In Progress" if pr["isDraft"] else "Review"},
+                    }
+                ],
+            },
+        )
+        issue_id = issue["idReadable"]
+        body = ""
+
+    issue = youtrack(f"/api/issues/{issue_id}?fields=idReadable,summary")
+    if issue["idReadable"].lower() != issue_id.lower():
+        raise ValueError("Work item identity mismatch")
+    issue_id = issue["idReadable"]
+
+    link_review(issue_id, number, source)
+    sync_review_status(issue_id, source, review_event)
+    title = issue_id + ": " + " ".join(issue["summary"].split())
+    if titled and titled.group(1).lower() == issue_id.lower():
+        _, separator, subtitle = pr["title"].partition(" · ")
+        if separator and not title.endswith(" · " + subtitle):
+            title += separator + subtitle
+    title = title[:256]
+    url = ISSUE_URL + issue_id
+    changes = []
+    if pr["title"] != title:
+        changes.extend(["--title", title])
+    if body.strip() != url:
+        preserve_description(issue_id, source, body)
+        changes.extend(["--body", url])
+    if changes:
+        subprocess.run(
+            [
+                "gh",
+                "pr",
+                "edit",
+                str(number),
+                "--repo",
+                os.environ["GITHUB_REPOSITORY"],
+                *changes,
+            ],
+            check=True,
+        )
+    print(issue_id)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("number", type=int)
+    parser.add_argument(
+        "--review-event", choices=("ready_for_review", "converted_to_draft")
+    )
+    args = parser.parse_args()
+    if not os.environ.get("YOUTRACK_TOKEN"):
+        raise SystemExit("YOUTRACK_TOKEN is not configured")
+    link(args.number, args.review_event)

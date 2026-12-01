@@ -1,0 +1,8 @@
+{
+  "name": "vela-pr-title-sync",
+  "title": "Vela PR title synchronization",
+  "description": "Keep open GitHub technical review titles aligned with Vela work items.",
+  "version": "1.0.0",
+  "minYouTrackVersion": "2026.2.0",
+  "$schema": "https://json.schemastore.org/youtrack-app.json"
+}
