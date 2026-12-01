@@ -1,0 +1,18 @@
+[package]
+name = "vela-cache"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+reqwest.workspace = true
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+vela-core = { path = "../vela-core" }
+vela-youtrack = { path = "../vela-youtrack" }
+
+[dev-dependencies]
+tempfile = "3"
+tokio.workspace = true

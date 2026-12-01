@@ -9,6 +9,7 @@ serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 vela-core = { path = "../vela-core" }
+vela-cache = { path = "../vela-cache" }
 vela-youtrack = { path = "../vela-youtrack" }
 
 [target.'cfg(target_os = "android")'.dependencies]
