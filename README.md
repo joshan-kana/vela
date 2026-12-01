@@ -24,3 +24,15 @@ Launch the pinned Android API 36 emulator:
 ```sh
 nix run .#android-emulator
 ```
+
+## Contribution workflow
+
+[Vela's YouTrack project](https://infrastructure.youtrack.cloud/issues?q=project:%20vela) tracks requirements, priorities, dependencies, and completion. GitHub tracks implementation branches, pull requests, code review, and merge history.
+
+Open a pull request when a change is intended to land. Include an existing `vela-N` issue ID in its title to link the work, or leave the ID out to create a new task automatically. The linking workflow normalizes the PR title to the task summary and its body to the task URL, preserving the original PR description in YouTrack.
+
+Draft pull requests start new tasks **In Progress**; ready pull requests start them in **Review**. Switching the source PR between draft and ready updates those two states when appropriate, without overriding **HOLD** or changing a shared task because a secondary PR changed.
+
+General PR discussions and submitted review decisions are reflected in the linked YouTrack task with links to their GitHub originals. Inline review threads remain on GitHub alongside the relevant diff.
+
+Use the `complete-issue-on-merge` label only when merging the PR completes the task. Without the label, merging leaves the task open for additional implementation or validation.
