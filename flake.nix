@@ -208,7 +208,7 @@
                   "--noserver"
                   "--format"
                   "--failon"
-                  "error"
+                  "warning"
                 ];
               };
 
