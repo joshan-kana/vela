@@ -15,8 +15,9 @@ Or use direnv to load it automatically when entering the repository.
 Useful commands:
 
 ```sh
-nix fmt          # alias: fmt
-nix flake check  # alias: chk
+f   # format and lint source files
+c   # run flake checks and native macOS validation
+ca  # evaluate all supported systems without building
 ```
 
 Launch the pinned Android API 36 emulator:

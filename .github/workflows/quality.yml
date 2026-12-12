@@ -23,3 +23,7 @@ jobs:
         run: nix build --no-link -L .#checks.x86_64-linux.repo-quality
       - name: Evaluate all systems
         run: nix flake check --all-systems --no-build -L
+      - name: Lint and test Rust workspace
+        run: nix build --no-link -L .#checks.x86_64-linux.rust-workspace
+      - name: Lint, typecheck and test native app
+        run: nix build --no-link -L .#checks.x86_64-linux.native-app

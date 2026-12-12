@@ -190,7 +190,7 @@
             };
 
             settings.formatter = {
-              clang-format.includes = [
+              clang-format.includes = pkgs.lib.mkForce [
                 "*.c"
                 "*.cc"
                 "*.cpp"
@@ -200,8 +200,6 @@
                 "*.m"
                 "*.mm"
               ];
-
-              ktlint.includes = [ "apps/native/android/**/*.kt" ];
 
               groovy-lint = {
                 command = pkgs.lib.getExe pkgs.npm-groovy-lint;
@@ -214,7 +212,18 @@
                 ];
               };
 
-              xmllint.includes = [ "apps/native/android/**/*.xml" ];
+              xmllint.includes = pkgs.lib.mkForce [ "*.xml" ];
+
+              prettier.excludes = [ "*.md" ];
+
+              actionlint = {
+                command = pkgs.lib.getExe pkgs.actionlint;
+                includes = [
+                  ".github/workflows/*.yml"
+                  ".github/workflows/*.yaml"
+                ];
+                priority = 2;
+              };
 
               statix.priority = 1;
               deadnix.priority = 2;
@@ -229,7 +238,8 @@
               };
 
               rumdl-check = {
-                options = [
+                options = pkgs.lib.mkForce [
+                  "check"
                   "--disable"
                   "MD013"
                 ];
@@ -237,11 +247,8 @@
               };
 
               typos = {
-                excludes = [
-                  "apps/native/**/*.pbxproj"
-                  "apps/native/**/*.storyboard"
-                ];
-                includes = [ "*.md" ];
+                includes = pkgs.lib.mkForce [ "*.md" ];
+                options = pkgs.lib.mkForce [ "--force-exclude" ];
                 priority = 3;
               };
 
@@ -258,7 +265,10 @@
               swift-lint = {
                 command = pkgs.lib.getExe pkgs.swift-format;
                 includes = [ "apps/**/*.swift" ];
-                options = [ "lint" ];
+                options = [
+                  "lint"
+                  "--strict"
+                ];
                 priority = 2;
               };
 
@@ -290,11 +300,11 @@
             };
           };
 
-          formatRepo = pkgs.writeShellScriptBin "fmt" ''
+          formatRepo = pkgs.writeShellScriptBin "f" ''
             exec ${pkgs.lib.getExe treefmt.config.build.wrapper} "$@"
           '';
 
-          checkRepo = pkgs.writeShellScriptBin "chk" ''
+          checkRepo = pkgs.writeShellScriptBin "c" ''
             repo_root="$(${pkgs.lib.getExe pkgs.git} rev-parse --show-toplevel)"
             cd "$repo_root"
 
@@ -303,6 +313,10 @@
             if [ "$(uname -s)" = "Darwin" ]; then
               exec ./scripts/check-macos-app.sh
             fi
+          '';
+
+          checkRepoAll = pkgs.writeShellScriptBin "ca" ''
+            exec nix flake check --all-systems --no-build "$@"
           '';
 
           updateDependencies = pkgs.writeShellApplication {
@@ -381,6 +395,7 @@
                 androidSdk
                 cargo-ndk
                 checkRepo
+                checkRepoAll
                 cmake
                 formatRepo
                 git
