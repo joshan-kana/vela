@@ -286,7 +286,7 @@
                 enable = true;
                 name = "Repository formatting and linting";
                 entry = "nix build --no-link .#checks.${system}.repo-quality";
-                files = "\\.(c|cc|cpp|gradle|h|hh|hpp|js|json|kt|kts|lock|m|md|mm|nix|plist|rs|sh|swift|toml|tsx?|xml|ya?ml)$|^\\.(clang-format|editorconfig|envrc)$";
+                files = "\\.(c|cc|cpp|go|gradle|h|hh|hpp|js|json|kt|kts|lock|m|md|mm|nix|plist|rs|sh|swift|toml|tsx?|xml|ya?ml)$|^\\.(clang-format|editorconfig|envrc)$";
                 pass_filenames = false;
               };
 
