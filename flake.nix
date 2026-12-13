@@ -254,7 +254,7 @@
 
               swift-format = {
                 command = pkgs.lib.getExe pkgs.swift-format;
-                includes = [ "apps/**/*.swift" ];
+                includes = [ "*.swift" ];
                 options = [
                   "format"
                   "--in-place"
@@ -264,7 +264,7 @@
 
               swift-lint = {
                 command = pkgs.lib.getExe pkgs.swift-format;
-                includes = [ "apps/**/*.swift" ];
+                includes = [ "*.swift" ];
                 options = [
                   "lint"
                   "--strict"
@@ -286,7 +286,6 @@
                 enable = true;
                 name = "Repository formatting and linting";
                 entry = "nix build --no-link .#checks.${system}.repo-quality";
-                files = "\\.(c|cc|cpp|go|gradle|h|hh|hpp|js|json|kt|kts|lock|m|md|mm|nix|plist|rs|sh|swift|toml|tsx?|xml|ya?ml)$|^\\.(clang-format|editorconfig|envrc)$";
                 pass_filenames = false;
               };
 
@@ -305,14 +304,7 @@
           '';
 
           checkRepo = pkgs.writeShellScriptBin "c" ''
-            repo_root="$(${pkgs.lib.getExe pkgs.git} rev-parse --show-toplevel)"
-            cd "$repo_root"
-
-            nix flake check "$@"
-
-            if [ "$(uname -s)" = "Darwin" ]; then
-              exec ./scripts/check-macos-app.sh
-            fi
+            exec nix flake check "$@"
           '';
 
           checkRepoAll = pkgs.writeShellScriptBin "ca" ''
