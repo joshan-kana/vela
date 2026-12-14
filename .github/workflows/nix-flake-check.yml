@@ -30,7 +30,7 @@ jobs:
             access-tokens = github.com=${{ github.token }}
             experimental-features = nix-command flakes
       - name: Check flake
-        run: nix flake check --no-update-lock-file
+        run: nix flake check -L --no-update-lock-file
       - name: Evaluate all systems
         run: nix flake check --all-systems --no-build --no-update-lock-file
 
@@ -51,7 +51,7 @@ jobs:
             access-tokens = github.com=${{ github.token }}
             experimental-features = nix-command flakes
       - name: Check flake
-        run: nix flake check --no-update-lock-file
+        run: nix flake check -L --no-update-lock-file
 
   validate:
     name: Nix validation
