@@ -449,9 +449,11 @@
           };
 
           checks = {
-            native-app = nativeAppCheck;
             repo-quality = treefmt.config.build.check self;
             rust-workspace = rustWorkspaceCheck;
+          }
+          // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            native-app = nativeAppCheck;
           }
           // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
             macos-app = macosAppCheck;
