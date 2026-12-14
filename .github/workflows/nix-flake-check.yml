@@ -9,13 +9,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: repo-quality-${{ github.workflow }}-${{ github.ref }}
+  group: nix-flake-check-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  validate:
+  linux:
+    name: Linux checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -32,3 +33,35 @@ jobs:
         run: nix flake check --no-update-lock-file
       - name: Evaluate all systems
         run: nix flake check --all-systems --no-build --no-update-lock-file
+
+  macos:
+    name: macOS checks
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            accept-flake-config = true
+            access-tokens = github.com=${{ github.token }}
+            experimental-features = nix-command flakes
+      - name: Check flake
+        run: nix flake check --no-update-lock-file
+
+  validate:
+    name: Nix validation
+    needs: [linux, macos]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all checks
+        env:
+          LINUX_RESULT: ${{ needs.linux.result }}
+          MACOS_RESULT: ${{ needs.macos.result }}
+        run: |
+          [[ "$LINUX_RESULT" == success && "$MACOS_RESULT" == success ]]

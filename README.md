@@ -16,7 +16,7 @@ Useful commands:
 
 ```sh
 f   # format and lint source files
-c   # run flake checks and native macOS validation
+c   # run all native-system flake checks (including the macOS app on Darwin)
 ca  # evaluate all supported systems without building
 ```
 

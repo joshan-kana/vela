@@ -99,7 +99,6 @@
             ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
               "aarch64-apple-darwin"
               "aarch64-apple-ios"
-              "x86_64-apple-darwin"
             ]
             ++ pkgs.lib.optionals (pkgs.stdenv.hostPlatform.isDarwin && pkgs.stdenv.hostPlatform.isAarch64) [
               "aarch64-apple-ios-sim"
@@ -134,6 +133,34 @@
             installPhase = ''
               touch "$out"
             '';
+          };
+
+          macosAppCheck = rustPlatform.buildRustPackage {
+            pname = "vela-macos-app-check";
+            version = "0";
+
+            src = self;
+            cargoLock.lockFile = ./Cargo.lock;
+
+            buildPhase = ''
+              runHook preBuild
+              export PATH="$PATH:/usr/bin"
+              export ARCHS=arm64
+              ./scripts/build-rust-macos.sh Debug
+              export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+              export SDKROOT="$(env -u SDKROOT /usr/bin/xcrun --sdk macosx --show-sdk-path)"
+              export VELA_RUST_ARCHIVE_PATH="$PWD/target/vela-macos/debug/libvela_ffi.a"
+              export VELA_CODESIGN_IDENTITY="-"
+              app_path="$(./scripts/build-macos-app.sh Debug)"
+              plutil -lint apps/macos/Info.plist
+              codesign --verify --deep --strict "$app_path"
+              mkdir -p "$out"
+              cp -R "$app_path" "$out/Vela.app"
+              runHook postBuild
+            '';
+
+            installPhase = "true";
+            doCheck = false;
           };
 
           rustWorkspaceCheck = rustPlatform.buildRustPackage {
@@ -425,6 +452,9 @@
             native-app = nativeAppCheck;
             repo-quality = treefmt.config.build.check self;
             rust-workspace = rustWorkspaceCheck;
+          }
+          // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+            macos-app = macosAppCheck;
           };
         }
       );
