@@ -147,7 +147,6 @@
               export PATH="$PATH:/usr/bin"
               export ARCHS=arm64
               ./scripts/build-rust-macos.sh Debug
-              export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
               export SDKROOT="$(env -u SDKROOT /usr/bin/xcrun --sdk macosx --show-sdk-path)"
               export VELA_RUST_ARCHIVE_PATH="$PWD/target/vela-macos/debug/libvela_ffi.a"
               export VELA_CODESIGN_IDENTITY="-"
@@ -193,12 +192,33 @@
             '';
           };
 
+          markdownOptions = [
+            "--disable"
+            "MD013"
+            "--extend-enable"
+            "MD060"
+            "--config"
+            ''MD060.style = "aligned"''
+          ];
+
           treefmt = treefmt-nix.lib.evalModule pkgs {
             projectRootFile = "flake.nix";
 
             programs = {
               clang-format.enable = true;
               deadnix.enable = true;
+              yamllint = {
+                enable = true;
+                settings = {
+                  extends = "default";
+                  rules = {
+                    comments.min-spaces-from-content = 1;
+                    document-start = "disable";
+                    line-length = "disable";
+                    truthy.check-keys = false;
+                  };
+                };
+              };
               ktlint.enable = true;
               nixfmt.enable = true;
               prettier.enable = true;
@@ -257,20 +277,58 @@
               nixfmt.priority = 3;
 
               rumdl-format = {
-                options = [
-                  "--disable"
-                  "MD013"
-                ];
+                options = markdownOptions;
                 priority = 1;
               };
 
               rumdl-check = {
-                options = pkgs.lib.mkForce [
-                  "check"
-                  "--disable"
-                  "MD013"
-                ];
+                options = pkgs.lib.mkForce (
+                  [
+                    "check"
+                    "--fix"
+                  ]
+                  ++ markdownOptions
+                );
                 priority = 2;
+              };
+
+              yamllint.options = pkgs.lib.mkAfter [ "--strict" ];
+
+              toml-lint = {
+                command = pkgs.lib.getExe pkgs.taplo;
+                options = [ "lint" ];
+                includes = [ "*.toml" ];
+              };
+
+              cppcheck = {
+                command = pkgs.lib.getExe' pkgs.cppcheck "cppcheck";
+                includes = [
+                  "*.c"
+                  "*.cc"
+                  "*.cpp"
+                  "*.h"
+                  "*.hh"
+                  "*.hpp"
+                ];
+                options = [
+                  "--enable=warning,style,performance,portability"
+                  "--check-level=exhaustive"
+                  "--inconclusive"
+                  "--error-exitcode=1"
+                  "--quiet"
+                ];
+              };
+
+              editorconfig-check = {
+                command = pkgs.lib.getExe pkgs.editorconfig-checker;
+                options = [ "-disable-indent-size" ];
+                includes = [ "*" ];
+                excludes = [
+                  "*.bat"
+                  "*.jar"
+                  "*.keystore"
+                  "*.png"
+                ];
               };
 
               typos = {

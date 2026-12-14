@@ -11,6 +11,18 @@ trim_trailing_whitespace = true
 [*.rs]
 indent_size = 4
 
+[*.go]
+indent_style = tab
+
+[*.pbxproj]
+indent_style = tab
+
+[apps/native/ios/Vela/Info.plist]
+indent_style = tab
+
+[apps/native/ios/Vela/PrivacyInfo.xcprivacy]
+indent_style = tab
+
 [*.md]
 trim_trailing_whitespace = false
 
