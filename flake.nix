@@ -147,6 +147,7 @@
               export PATH="$PATH:/usr/bin"
               export ARCHS=arm64
               ./scripts/build-rust-macos.sh Debug
+              export DEVELOPER_DIR="$(env -u DEVELOPER_DIR /usr/bin/xcode-select -p)"
               export SDKROOT="$(env -u SDKROOT /usr/bin/xcrun --sdk macosx --show-sdk-path)"
               export VELA_RUST_ARCHIVE_PATH="$PWD/target/vela-macos/debug/libvela_ffi.a"
               export VELA_CODESIGN_IDENTITY="-"
