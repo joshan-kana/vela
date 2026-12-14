@@ -12,13 +12,13 @@ nix develop -c $SHELL
 
 Or use direnv to load it automatically when entering the repository.
 
-Useful commands:
+Useful commands (aliases are available inside the development shell):
 
-```sh
-f   # format and lint source files
-c   # run all native-system flake checks (including the macOS app on Darwin)
-ca  # evaluate all supported systems without building
-```
+| Full command | Alias | Purpose |
+| --- | --- | --- |
+| `nix fmt` | `f` | Format and lint source files |
+| `nix flake check` | `c` | Run native-system checks, including the macOS app on Darwin |
+| `nix flake check --all-systems --no-build` | `ca` | Evaluate all supported systems without building |
 
 Launch the pinned Android API 36 emulator:
 
