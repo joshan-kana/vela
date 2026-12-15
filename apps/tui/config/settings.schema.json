@@ -1,0 +1,2218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actions": {
+      "additionalProperties": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "commands": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "comment",
+                      "assign",
+                      "update_field",
+                      "update_board"
+                    ],
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "values": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": ["type"],
+                "type": "object",
+                "x-required-nonempty": {
+                  "comment": ["value"],
+                  "update_field": ["field"]
+                }
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "name": {
+              "type": "string"
+            },
+            "shortcut": {
+              "enum": [
+                "!",
+                "\"",
+                "#",
+                "$",
+                "%",
+                "\u0026",
+                "'",
+                "(",
+                ")",
+                "*",
+                "+",
+                ",",
+                "-",
+                ".",
+                "/",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                ":",
+                ";",
+                "\u003c",
+                "=",
+                "\u003e",
+                "@",
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K",
+                "L",
+                "M",
+                "N",
+                "O",
+                "P",
+                "Q",
+                "R",
+                "S",
+                "T",
+                "U",
+                "V",
+                "W",
+                "X",
+                "Y",
+                "Z",
+                "[",
+                "\\",
+                "]",
+                "^",
+                "_",
+                "`",
+                "a",
+                "b",
+                "c",
+                "d",
+                "e",
+                "g",
+                "h",
+                "i",
+                "l",
+                "m",
+                "n",
+                "o",
+                "p",
+                "q",
+                "r",
+                "s",
+                "t",
+                "u",
+                "v",
+                "w",
+                "x",
+                "y",
+                "z",
+                "{",
+                "|",
+                "}",
+                "~"
+              ],
+              "type": "string"
+            }
+          },
+          "required": ["name", "shortcut", "commands"],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "type": "object",
+      "x-unique-shortcuts": true
+    },
+    "activity_filters": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "activity_sort_order": {
+      "type": "string"
+    },
+    "boards_field_name": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "boards_options": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "object"
+    },
+    "browser_command": {
+      "type": "string"
+    },
+    "custom_priorities": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "object"
+    },
+    "custom_states": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "object"
+    },
+    "custom_types": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "object"
+    },
+    "fields": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "fields_mode": {
+      "enum": ["auto", "manual"],
+      "type": "string"
+    },
+    "filepicker_sort_by": {
+      "type": "string"
+    },
+    "filepicker_sort_order": {
+      "type": "string"
+    },
+    "filtered_priorities": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "object"
+    },
+    "filtered_states": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "object"
+    },
+    "gitlab_command": {
+      "type": "string"
+    },
+    "image_viewer": {
+      "type": "string"
+    },
+    "keybindings": {
+      "additionalProperties": false,
+      "properties": {
+        "article-detail.edit": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "articles.find": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "articles.refresh": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "boards.find": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "boards.refresh": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.clear": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.nextDay": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.nextMonth": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.nextWeek": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.previousDay": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.previousMonth": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.previousWeek": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.select": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "calendar.today": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "comment.attach": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "comment.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "comment.editor": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "comment.submit": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard-actions.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard-actions.next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard-actions.open": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard-actions.previous": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard.actionRecover": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard.actions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard.articles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard.boards": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard.create": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard.favourite": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard.mine": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard.projects": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard.refresh": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail-actions.fullView": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.actionRecover": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.activityFilter": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.assign": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.attach": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.attachmentRecover": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.boards": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.clone": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.comment": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.delete": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.edit": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.editor": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.estimate": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.field": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.history": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.link": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.openLinks": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.parent": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.quickActions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.refresh": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.scrollDown": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.scrollUp": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.state": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.toggleMarkdown": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.work": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail.yank": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "field-picker.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "field-picker.clear": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "field-picker.next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "field-picker.previous": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "field-picker.select": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "field-picker.toggle": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "form.attach": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "form.editor": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "form.submit": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "global.commands": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "global.help": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "global.jump": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "global.quit": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "global.saved": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "global.search": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issue-sort.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issue-sort.choose": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issue-sort.save": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.actionRecover": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.actions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.clearFilters": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.columns": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.create": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.favourite": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.filter": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.find": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.group": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.refresh": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.retry": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "issues.sort": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "link-target.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "link-target.next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "link-target.previous": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "link-target.select": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "link-type.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "link-type.next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "link-type.previous": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "link-type.select": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.back": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.down": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.first": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.last": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.left": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.nextSection": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.open": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.pageDown": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.pageUp": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.previousSection": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.right": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "navigation.up": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "picker.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "picker.next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "picker.open": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "picker.previous": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "picker.tab": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "picker.toggle": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "projects.create": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "projects.find": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "projects.refresh": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "quick-recovery.applied": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "quick-recovery.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "quick-recovery.confirm": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "quick-recovery.discard": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "quick-recovery.inspect": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "quick-recovery.next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "quick-recovery.previous": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "quick-recovery.retry": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "saved.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "saved.favourite": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "saved.next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "saved.open": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "saved.previous": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "saved.refresh": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "work-entry.acknowledge": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "work-entry.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "work-entry.submit": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "work-type.cancel": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "work-type.next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "work-type.previous": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "work-type.reset": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "work-type.select": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "x-keybinding-rules": {
+        "actions": {
+          "article-detail.edit": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["e"],
+            "modal": false,
+            "scope": "article-detail"
+          },
+          "articles.find": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["/"],
+            "modal": false,
+            "scope": "articles"
+          },
+          "articles.refresh": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["r"],
+            "modal": false,
+            "scope": "articles"
+          },
+          "boards.find": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["/"],
+            "modal": false,
+            "scope": "boards"
+          },
+          "boards.refresh": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["r"],
+            "modal": false,
+            "scope": "boards"
+          },
+          "calendar.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["esc"],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "calendar.clear": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["x", "delete", "backspace"],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "calendar.nextDay": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["right", "l"],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "calendar.nextMonth": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["pgdown"],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "calendar.nextWeek": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["down", "j"],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "calendar.previousDay": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["left", "h"],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "calendar.previousMonth": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["pgup"],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "calendar.previousWeek": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["up", "k"],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "calendar.select": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["enter", " "],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "calendar.today": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["t"],
+            "modal": true,
+            "scope": "calendar"
+          },
+          "comment.attach": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["ctrl+f"],
+            "modal": true,
+            "scope": "comment"
+          },
+          "comment.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["esc"],
+            "modal": true,
+            "scope": "comment"
+          },
+          "comment.editor": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["ctrl+g"],
+            "modal": true,
+            "scope": "comment"
+          },
+          "comment.submit": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["ctrl+s", "ctrl+enter"],
+            "modal": true,
+            "scope": "comment"
+          },
+          "dashboard-actions.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["esc", " "],
+            "modal": true,
+            "scope": "dashboard-actions"
+          },
+          "dashboard-actions.next": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["down", "j"],
+            "modal": true,
+            "scope": "dashboard-actions"
+          },
+          "dashboard-actions.open": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["enter"],
+            "modal": true,
+            "scope": "dashboard-actions"
+          },
+          "dashboard-actions.previous": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["up", "k"],
+            "modal": true,
+            "scope": "dashboard-actions"
+          },
+          "dashboard.actionRecover": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["u"],
+            "modal": false,
+            "scope": "dashboard"
+          },
+          "dashboard.actions": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": [" "],
+            "modal": false,
+            "scope": "dashboard"
+          },
+          "dashboard.articles": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["a"],
+            "modal": false,
+            "scope": "dashboard"
+          },
+          "dashboard.boards": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["b"],
+            "modal": false,
+            "scope": "dashboard"
+          },
+          "dashboard.create": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["n"],
+            "modal": false,
+            "scope": "dashboard"
+          },
+          "dashboard.favourite": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["f"],
+            "modal": false,
+            "scope": "dashboard"
+          },
+          "dashboard.mine": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["m"],
+            "modal": false,
+            "scope": "dashboard"
+          },
+          "dashboard.projects": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["p"],
+            "modal": false,
+            "scope": "dashboard"
+          },
+          "dashboard.refresh": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["r"],
+            "modal": false,
+            "scope": "dashboard"
+          },
+          "detail-actions.fullView": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["f"],
+            "modal": true,
+            "scope": "dashboard-actions"
+          },
+          "detail.actionRecover": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["U"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.activityFilter": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["F"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.assign": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["a"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.attach": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["ctrl+f"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.attachmentRecover": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["u"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.boards": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["B"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.clone": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["C"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.comment": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["c"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.delete": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["d"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.edit": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["e"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.editor": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["ctrl+g"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.estimate": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["E"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.field": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["i"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.history": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["R"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.link": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["l"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.openLinks": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["o"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.parent": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["p"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.quickActions": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": [" "],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.refresh": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["r"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.scrollDown": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["J"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.scrollUp": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["K"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.state": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["s"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.toggleMarkdown": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["m"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.work": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["t"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "detail.yank": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["y"],
+            "modal": false,
+            "scope": "detail"
+          },
+          "field-picker.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["esc"],
+            "modal": true,
+            "scope": "field-picker"
+          },
+          "field-picker.clear": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["ctrl+x"],
+            "modal": true,
+            "scope": "field-picker"
+          },
+          "field-picker.next": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["down", "ctrl+n", "tab"],
+            "modal": true,
+            "scope": "field-picker"
+          },
+          "field-picker.previous": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["up", "ctrl+p", "shift+tab"],
+            "modal": true,
+            "scope": "field-picker"
+          },
+          "field-picker.select": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["enter"],
+            "modal": true,
+            "scope": "field-picker"
+          },
+          "field-picker.toggle": {
+            "allowsSpace": true,
+            "blocksSearchText": true,
+            "defaults": [" "],
+            "modal": true,
+            "scope": "field-picker"
+          },
+          "form.attach": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["ctrl+f"],
+            "modal": false,
+            "scope": "form"
+          },
+          "form.editor": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["ctrl+g"],
+            "modal": false,
+            "scope": "form"
+          },
+          "form.submit": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["ctrl+s"],
+            "modal": false,
+            "scope": "form"
+          },
+          "global.commands": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["ctrl+k"],
+            "modal": false,
+            "scope": "global"
+          },
+          "global.help": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["?", "ctrl+y"],
+            "modal": false,
+            "scope": "global"
+          },
+          "global.jump": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["ctrl+p"],
+            "modal": false,
+            "scope": "global"
+          },
+          "global.quit": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["q"],
+            "modal": false,
+            "scope": "global"
+          },
+          "global.saved": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["v", "V"],
+            "modal": false,
+            "scope": "global"
+          },
+          "global.search": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["S"],
+            "modal": false,
+            "scope": "global"
+          },
+          "issue-sort.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["esc"],
+            "modal": false,
+            "scope": "issue-sort"
+          },
+          "issue-sort.choose": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": [" "],
+            "modal": false,
+            "scope": "issue-sort"
+          },
+          "issue-sort.save": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["enter"],
+            "modal": false,
+            "scope": "issue-sort"
+          },
+          "issues.actionRecover": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["u"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.actions": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": [" "],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.clearFilters": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["ctrl+r"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.columns": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["D"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.create": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["n"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.favourite": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["f"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.filter": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["F"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.find": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["/"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.group": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["g"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.refresh": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["r"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.retry": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["R"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "issues.sort": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["s"],
+            "modal": false,
+            "scope": "issues"
+          },
+          "link-target.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["esc"],
+            "modal": true,
+            "scope": "link-target"
+          },
+          "link-target.next": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["down", "ctrl+n", "tab"],
+            "modal": true,
+            "scope": "link-target"
+          },
+          "link-target.previous": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["up", "ctrl+p", "shift+tab"],
+            "modal": true,
+            "scope": "link-target"
+          },
+          "link-target.select": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["enter"],
+            "modal": true,
+            "scope": "link-target"
+          },
+          "link-type.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["esc"],
+            "modal": true,
+            "scope": "link-type"
+          },
+          "link-type.next": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["down", "ctrl+n", "tab"],
+            "modal": true,
+            "scope": "link-type"
+          },
+          "link-type.previous": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["up", "ctrl+p", "shift+tab"],
+            "modal": true,
+            "scope": "link-type"
+          },
+          "link-type.select": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["enter"],
+            "modal": true,
+            "scope": "link-type"
+          },
+          "navigation.back": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["esc", "backspace"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.down": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["down", "j"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.first": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["home"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.last": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["end", "G"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.left": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["left", "h"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.nextSection": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["tab"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.open": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["enter"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.pageDown": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["pgdown", "ctrl+d"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.pageUp": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["pgup", "ctrl+u"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.previousSection": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["shift+tab"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.right": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["right", "l"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "navigation.up": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["up", "k"],
+            "modal": false,
+            "scope": "navigation"
+          },
+          "picker.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["esc"],
+            "modal": true,
+            "scope": "picker"
+          },
+          "picker.next": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["down", "ctrl+n"],
+            "modal": true,
+            "scope": "picker"
+          },
+          "picker.open": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["enter"],
+            "modal": true,
+            "scope": "picker"
+          },
+          "picker.previous": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["up", "ctrl+p", "shift+tab"],
+            "modal": true,
+            "scope": "picker"
+          },
+          "picker.tab": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["tab"],
+            "modal": true,
+            "scope": "picker"
+          },
+          "picker.toggle": {
+            "allowsSpace": true,
+            "blocksSearchText": true,
+            "defaults": [" "],
+            "modal": true,
+            "scope": "picker"
+          },
+          "projects.create": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["n"],
+            "modal": false,
+            "scope": "projects"
+          },
+          "projects.find": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["/"],
+            "modal": false,
+            "scope": "projects"
+          },
+          "projects.refresh": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["r"],
+            "modal": false,
+            "scope": "projects"
+          },
+          "quick-recovery.applied": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["s"],
+            "modal": false,
+            "scope": "quick-recovery"
+          },
+          "quick-recovery.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["esc"],
+            "modal": false,
+            "scope": "quick-recovery"
+          },
+          "quick-recovery.confirm": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["y"],
+            "modal": false,
+            "scope": "quick-recovery"
+          },
+          "quick-recovery.discard": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["d"],
+            "modal": false,
+            "scope": "quick-recovery"
+          },
+          "quick-recovery.inspect": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["i"],
+            "modal": false,
+            "scope": "quick-recovery"
+          },
+          "quick-recovery.next": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["down", "j"],
+            "modal": false,
+            "scope": "quick-recovery"
+          },
+          "quick-recovery.previous": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["up", "k"],
+            "modal": false,
+            "scope": "quick-recovery"
+          },
+          "quick-recovery.retry": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["r"],
+            "modal": false,
+            "scope": "quick-recovery"
+          },
+          "saved.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["esc"],
+            "modal": true,
+            "scope": "saved"
+          },
+          "saved.favourite": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["ctrl+f"],
+            "modal": true,
+            "scope": "saved"
+          },
+          "saved.next": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["down", "ctrl+n", "tab"],
+            "modal": true,
+            "scope": "saved"
+          },
+          "saved.open": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["enter"],
+            "modal": true,
+            "scope": "saved"
+          },
+          "saved.previous": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["up", "ctrl+p", "shift+tab"],
+            "modal": true,
+            "scope": "saved"
+          },
+          "saved.refresh": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["ctrl+r"],
+            "modal": true,
+            "scope": "saved"
+          },
+          "work-entry.acknowledge": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["u"],
+            "modal": true,
+            "scope": "work-entry"
+          },
+          "work-entry.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["esc"],
+            "modal": true,
+            "scope": "work-entry"
+          },
+          "work-entry.submit": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["ctrl+s"],
+            "modal": true,
+            "scope": "work-entry"
+          },
+          "work-type.cancel": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["esc"],
+            "modal": true,
+            "scope": "work-type"
+          },
+          "work-type.next": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["down", "ctrl+n", "tab"],
+            "modal": true,
+            "scope": "work-type"
+          },
+          "work-type.previous": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["up", "ctrl+p", "shift+tab"],
+            "modal": true,
+            "scope": "work-type"
+          },
+          "work-type.reset": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["backspace"],
+            "modal": true,
+            "scope": "work-type"
+          },
+          "work-type.select": {
+            "allowsSpace": false,
+            "blocksSearchText": true,
+            "defaults": ["enter"],
+            "modal": true,
+            "scope": "work-type"
+          }
+        },
+        "reserved": ["ctrl+c", "ctrl+h", "ctrl+i", "ctrl+j", "ctrl+m"],
+        "singleKeys": [
+          " ",
+          "!",
+          "\"",
+          "#",
+          "$",
+          "%",
+          "\u0026",
+          "'",
+          "(",
+          ")",
+          "*",
+          "+",
+          ",",
+          "-",
+          ".",
+          "/",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          ":",
+          ";",
+          "\u003c",
+          "=",
+          "\u003e",
+          "?",
+          "@",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "S",
+          "T",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y",
+          "Z",
+          "[",
+          "\\",
+          "]",
+          "^",
+          "_",
+          "`",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z",
+          "{",
+          "|",
+          "}",
+          "~"
+        ],
+        "special": [
+          "enter",
+          "esc",
+          "backspace",
+          "delete",
+          "up",
+          "down",
+          "left",
+          "right",
+          "home",
+          "end",
+          "pgup",
+          "pgdown",
+          "tab",
+          "shift+tab",
+          "ctrl+enter"
+        ]
+      }
+    },
+    "max_issues": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "my_work_queries": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "page_size": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "render_markdown": {
+      "type": "boolean"
+    },
+    "sort_column": {
+      "type": "string"
+    },
+    "sort_direction": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "string"
+    },
+    "username_separator": {
+      "type": "string"
+    },
+    "vcs_base_url": {
+      "type": "string"
+    },
+    "work_types": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
