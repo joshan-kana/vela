@@ -18,11 +18,14 @@ on:
     types: [submitted, edited, dismissed]
   pull_request_review_comment:
     types: [created, edited, deleted]
+  workflow_run:
+    workflows: [Nix flake check]
+    types: [completed]
 
 permissions: {}
 
 concurrency:
-  group: youtrack-${{ github.event.pull_request.number || github.event.issue.number || github.run_id }}
+  group: youtrack-${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_branch || github.run_id }}
   cancel-in-progress: false
 
 jobs:

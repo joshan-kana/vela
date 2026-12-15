@@ -12,6 +12,8 @@ repositories {
     }
 }
 
+// Gradle generates the concrete ValueSource implementation.
+// groovylint-disable-next-line AbstractClassWithoutAbstractMethod
 abstract class RustlsVersion implements ValueSource<String, RustlsVersion.Params> {
 
     interface Params extends ValueSourceParameters {

@@ -12,11 +12,12 @@ nix develop -c $SHELL
 
 Or use direnv to load it automatically when entering the repository.
 
-Useful commands:
+Common commands:
 
 ```sh
-nix fmt          # alias: fmt
-nix flake check  # alias: chk
+nix fmt | f                                    # format and lint source files
+nix flake check | c                            # run native-system validation
+nix flake check --all-systems --no-build | ca  # evaluate all supported systems
 ```
 
 Launch the pinned Android API 36 emulator:

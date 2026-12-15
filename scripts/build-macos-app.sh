@@ -9,7 +9,7 @@ case "$configuration" in
   Release)
     profile="release"
     optimization=(-O)
-    default_archs="arm64 x86_64"
+    default_archs="arm64"
     ;;
   *)
     profile="debug"
@@ -27,10 +27,12 @@ temp_dir="$repo_root/apps/macos/build/.swift-$configuration"
 rm -rf "$app_dir" "$temp_dir"
 mkdir -p "$binary_dir" "$contents/Resources" "$temp_dir"
 
-MACOSX_DEPLOYMENT_TARGET="$macos_deployment_target" ARCHS="$requested_archs" "$repo_root/scripts/build-rust-macos.sh" "$configuration"
+rust_archive="${VELA_RUST_ARCHIVE_PATH:-$repo_root/target/vela-macos/$profile/libvela_ffi.a}"
+if [[ -z "${VELA_RUST_ARCHIVE_PATH:-}" ]]; then
+  MACOSX_DEPLOYMENT_TARGET="$macos_deployment_target" ARCHS="$requested_archs" "$repo_root/scripts/build-rust-macos.sh" "$configuration"
+fi
 
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
-rust_archive="$repo_root/target/vela-macos/$profile/libvela_ffi.a"
 ffi_header="$repo_root/crates/vela-ffi/include/vela_ffi.h"
 sources=("$repo_root"/apps/macos/Sources/VelaMacOS/*.swift)
 binaries=()
