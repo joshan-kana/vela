@@ -558,6 +558,12 @@
           },
           "type": "array"
         },
+        "detail.review": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "detail.scrollDown": {
           "items": {
             "type": "string"
@@ -648,7 +654,187 @@
           },
           "type": "array"
         },
+        "github.approve": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.checks": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.clearFilter": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.commits": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.conversation": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.diff.comment": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.diff.next": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.diff.previous": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.draft": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.draft.edit": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.draft.jump": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.draft.remove": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.draft.removeAll": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.files": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.find": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.merge": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.mergeMethod": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.open": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.overview": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.refresh": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.requestChanges": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.signIn": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.submitReview": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.thread.openDiff": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.thread.reply": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.thread.resolve": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.threads": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.toggleDraft": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "github.verifyOutcome": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "global.commands": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "global.github": {
           "items": {
             "type": "string"
           },
@@ -1448,6 +1634,13 @@
             "modal": false,
             "scope": "detail"
           },
+          "detail.review": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["g"],
+            "modal": false,
+            "scope": "detail"
+          },
           "detail.scrollDown": {
             "allowsSpace": false,
             "blocksSearchText": false,
@@ -1553,10 +1746,220 @@
             "modal": false,
             "scope": "form"
           },
+          "github.approve": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["a"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.checks": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["5"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.clearFilter": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["ctrl+r"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.commits": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["3"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.conversation": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["6"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.diff.comment": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["c"],
+            "modal": false,
+            "scope": "github-diff"
+          },
+          "github.diff.next": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["]"],
+            "modal": false,
+            "scope": "github-diff"
+          },
+          "github.diff.previous": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["["],
+            "modal": false,
+            "scope": "github-diff"
+          },
+          "github.draft": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["7"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.draft.edit": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["e"],
+            "modal": false,
+            "scope": "github-draft"
+          },
+          "github.draft.jump": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["o"],
+            "modal": false,
+            "scope": "github-draft"
+          },
+          "github.draft.remove": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["z"],
+            "modal": false,
+            "scope": "github-draft"
+          },
+          "github.draft.removeAll": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["Z"],
+            "modal": false,
+            "scope": "github-draft"
+          },
+          "github.files": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["2"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.find": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["/"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.merge": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["m"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.mergeMethod": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["M"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.open": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["g"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.overview": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["1"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.refresh": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["r"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.requestChanges": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["x"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.signIn": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["ctrl+l", "L"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.submitReview": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["s"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.thread.openDiff": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["o", "enter"],
+            "modal": false,
+            "scope": "github-thread"
+          },
+          "github.thread.reply": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["r"],
+            "modal": false,
+            "scope": "github-thread"
+          },
+          "github.thread.resolve": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["R"],
+            "modal": false,
+            "scope": "github-thread"
+          },
+          "github.threads": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["4"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.toggleDraft": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["d"],
+            "modal": false,
+            "scope": "github"
+          },
+          "github.verifyOutcome": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["u"],
+            "modal": false,
+            "scope": "github"
+          },
           "global.commands": {
             "allowsSpace": false,
             "blocksSearchText": false,
             "defaults": ["ctrl+k"],
+            "modal": false,
+            "scope": "global"
+          },
+          "global.github": {
+            "allowsSpace": false,
+            "blocksSearchText": false,
+            "defaults": ["ctrl+b"],
             "modal": false,
             "scope": "global"
           },

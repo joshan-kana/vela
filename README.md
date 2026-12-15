@@ -4,7 +4,7 @@ A fast, beautiful, native, cross-platform client for YouTrack.
 
 ## Terminal client
 
-A keyboard-first terminal workspace for YouTrack issue management, built
+A keyboard-first terminal workspace for YouTrack issue management and GitHub review, built
 with Go and Bubble Tea. The native Vela applications and the terminal client
 share YouTrack as their service but maintain independent local UI state.
 
@@ -133,6 +133,65 @@ Clicking the selected project field opens its editor. A calendar day click
 selects the date; clicking it again applies it. Calendar controls also accept
 pointer input. Scrolling a form moves the hovered content without changing
 the focused field. Keyboard shortcuts remain available throughout.
+
+## GitHub code review
+
+GitHub review is optional and uses the user's existing GitHub CLI (`gh`)
+authentication. Vela does not store GitHub tokens in its YouTrack preferences or
+send them to YouTrack. YouTrack editing remains available when the GitHub CLI is
+missing or unauthenticated. Use `gh auth login` beforehand, or press `Ctrl+L` at the
+GitHub pull-request prompt (or `L` when browsing a PR) to sign in.
+
+Open the review workspace with `Ctrl+B`, use `g` from a YouTrack issue that
+contains GitHub pull request links, or pass a pull request URL or
+`owner/repository#number` as an argument. Linked reviews are discovered from
+issue descriptions and comments rather than a configured organization.
+
+| Key                         | GitHub review action                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| `1`–`7`, `Tab`, `Shift+Tab` | Overview, files, commits, review threads, checks, conversation, and pending review    |
+| `/`, `Ctrl+R`               | Fuzzy-filter loaded files/commits/threads/checks, or clear the filter                 |
+| `Enter`                     | Open the selected file diff, review thread, pending comment, commit, or CI check link |
+| `↑↓`, `j/k`, `PgUp/PgDn`    | Move through records and diff lines                                                   |
+| `←→`, `h/l`                 | Pan a wide diff horizontally                                                          |
+| `[`, `]`                    | Previous or next changed file in the current filter                                   |
+| `c` (in a diff)             | Comment on the selected file and original diff line                                   |
+| `r`, `R` (in a thread)      | Reply, or resolve/reopen with confirmation                                            |
+| `o`, `Enter` (in a thread)  | Open the thread's current diff location; Esc returns to the thread                    |
+| `a`, `x`, `s`               | Compose approval, changes request, or general review                                  |
+| `m`, `M`, `d`               | Confirmed merge, change merge method, or toggle draft/ready                           |
+| `g`, `r`, `?`, `Ctrl+K`     | Open another PR, refresh, contextual help, or command palette                         |
+
+Inline comments are queued locally until the review is submitted. Press
+`Ctrl+S` in a composer to save the pending comment or proceed to an explicit
+review confirmation. The **Draft** section (`7`) lists queued inline comments, unfinished
+line-specific and thread-specific text, and review summaries. `Enter` or
+`e` edits the selected entry locally, `z` discards it with confirmation,
+and `o` returns to its original source when the location is still valid.
+`Z` confirms discarding all queued inline comments without deleting other
+unfinished text. Esc preserves local work.
+
+An inline review is tied to the exact PR head, file, side and line. If the head
+changes, Vela blocks submission with old coordinates; the Draft section keeps
+that text accessible for inspection and removal. Review submissions, thread
+changes, draft/ready transitions and merges require current eligibility and
+explicit confirmation. Failed or unacknowledged writes are never presented as
+successful. Vela never automatically merges a pull request.
+
+Unfinished GitHub replies and inline comments are saved against their original
+thread or exact head/file/side/line. Returning to that location resumes its
+text without moving it onto another discussion. The Draft section also permits
+editing and deliberately discarding these local drafts without a GitHub write.
+A lost acknowledgement or interruption during a GitHub write is preserved
+across restarts. Vela blocks further writes to that pull request until you
+inspect GitHub and explicitly acknowledge the result with `u`. Retrying is
+never automatic. At the empty pull-request prompt, `Ctrl+L` opens GitHub
+CLI sign-in.
+
+The Checks section includes both GitHub check runs and classic commit statuses.
+
+GitHub is the authority for code changes, reviews, inline threads, checks and
+merge state. YouTrack remains the authority for issue scope and status.
 
 ### My work
 

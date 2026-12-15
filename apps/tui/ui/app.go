@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/joshan-kana/vela/apps/tui/config"
+	"github.com/joshan-kana/vela/apps/tui/github"
 	"github.com/joshan-kana/vela/apps/tui/ytcli"
 	"reflect"
 	"regexp"
@@ -40,6 +41,7 @@ const (
 	stateForm          State = "form"
 	stateArticles      State = "articles"
 	stateArticleDetail State = "article-detail"
+	stateGitHub        State = "github"
 )
 
 // navEntry tracks screens for back-navigation.
@@ -150,6 +152,7 @@ type AppModel struct {
 	detail    detailModel
 	form      formModel
 	articles  articlesModel
+	github    githubModel
 }
 
 func NewAppModel(initialURL string) AppModel {
@@ -178,6 +181,11 @@ func NewAppModel(initialURL string) AppModel {
 	var history []navEntry
 
 	if initialURL != "" {
+		if ref, err := github.ParseRef(initialURL); err == nil {
+			startState = stateGitHub
+			startData = ref.String()
+			history = []navEntry{{state: stateDashboard}}
+		}
 		if issueIDRegex.MatchString(initialURL) && client.GetConfiguredBaseURL() != "" {
 			startState = stateDetail
 			startData = initialURL
@@ -231,6 +239,10 @@ func NewAppModel(initialURL string) AppModel {
 		detail.errPopupShow = false
 	}
 
+	githubScreen := newGithubModel()
+	if startState == stateGitHub {
+		githubScreen.prepare(startData)
+	}
 	status := ""
 	configurationError := ""
 	if err != nil {
@@ -241,6 +253,7 @@ func NewAppModel(initialURL string) AppModel {
 		configurationError: configurationError,
 		status:             status,
 		isStatusErr:        err != nil,
+		github:             githubScreen,
 		client:             client,
 		activeServer:       client.GetConfiguredBaseURL(),
 		cfg:                cfg,
@@ -271,6 +284,8 @@ func (m AppModel) bindingWatch() tea.Cmd {
 func (m AppModel) Init() tea.Cmd {
 	var initial tea.Cmd
 	switch m.state {
+	case stateGitHub:
+		initial = tea.Batch(m.github.load("pull"), m.github.load("user"))
 	case stateDetail:
 		initial = authenticateDirectIssue(m.client, m.stateData)
 	default:
@@ -433,9 +448,15 @@ func (m AppModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, m.handleQuickRecoveryKey(msg)
 		}
+		if m.state == stateGitHub {
+			return m, m.updateGitHubKey(msg)
+		}
 		rawKey := msg.String()
 		msg = m.navigationKey(msg)
 		childMsg = msg
+		if m.state == stateWelcome && m.actionKeyMatches("global.github", msg.String()) {
+			return m, m.switchState(stateGitHub, "", false)
+		}
 		m.status = ""
 		m.isStatusErr = false
 
@@ -577,6 +598,10 @@ func (m AppModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		if m.state != stateWelcome && !m.isAnyInputFocused() && !m.childOwnsKeyboard() {
+			if m.actionKeyMatches("global.github", msg.String()) {
+				m.history = append(m.history, navEntry{state: m.state, data: m.stateData})
+				return m, m.switchState(stateGitHub, "", false)
+			}
 			if m.actionKeyMatches("global.jump", rawKey) {
 				return m, m.openPalette(paletteJump)
 			}
@@ -645,6 +670,12 @@ func (m AppModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// a smaller layout when the renderer changes dimensions.
 		return m, tea.ClearScreen
 
+	case githubLoadedMsg, githubMutationMsg, githubDraftTick, githubLoginResultMsg:
+		if m.state == stateGitHub {
+			m.github, cmd = m.github.update(msg)
+			return m, cmd
+		}
+		return m, nil
 	case paletteQueryMsg:
 		if m.paletteShow && m.paletteKind == paletteJump && msg.query == m.paletteInput.Value() && msg.generation == m.paletteGeneration {
 			return m, m.paletteSearchCmd(msg.query)
@@ -896,12 +927,32 @@ func (m AppModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return issueDraftTick{Target: target, Revision: revision}
 			}))
 		}
+	case stateGitHub:
+		m.github, cmd = m.github.update(msg)
+		cmds = append(cmds, cmd)
 	case stateArticles, stateArticleDetail:
 		m.articles, cmd = m.articles.Update(childMsg, m.state == stateArticleDetail)
 		cmds = append(cmds, cmd)
 	}
 
 	return m, tea.Batch(cmds...)
+}
+
+func (m *AppModel) openLinkedGitHub() tea.Cmd {
+	var refs []github.Ref
+	if m.detail.issue != nil {
+		content := m.detail.issue.Description
+		for _, comment := range m.detail.issue.Comments {
+			content += "\n" + comment.Text
+		}
+		refs = github.LinkedPulls(content)
+	}
+	m.history = append(m.history, navEntry{state: m.state, data: m.stateData})
+	cmd := m.switchState(stateGitHub, "", false)
+	if len(refs) > 0 {
+		cmd = m.github.offerLinked(refs)
+	}
+	return cmd
 }
 
 func (m *AppModel) resizeChildModels() {
@@ -914,6 +965,12 @@ func (m *AppModel) resizeChildModels() {
 	m.welcome.width = m.width
 	m.welcome.height = m.height
 	m.welcome.fitInputs()
+
+	m.github.width = childWidth
+	m.github.height = childHeight
+	m.github.editor.SetWidth(max(12, childWidth-8))
+	m.github.editor.SetHeight(max(3, min(10, childHeight-9)))
+	m.github.prompt.Width = max(12, childWidth-8)
 
 	m.dashboard.width = childWidth
 	m.dashboard.height = childHeight
@@ -987,6 +1044,8 @@ func (m *AppModel) switchState(state State, data string, isBack bool) tea.Cmd {
 
 	// Parameterize models if they accept inputs and return appropriate init commands
 	switch state {
+	case stateGitHub:
+		return m.github.open(data)
 	case stateWelcome:
 		if m.welcome.selectingServer {
 			return nil
@@ -1114,7 +1173,7 @@ func (m AppModel) footerHelp() string {
 		hints = []hint{{"navigation.nextSection", "Sections"}, {"navigation.up", "Move"}, {"navigation.open", "Open"}, {"dashboard.create", "New"}, {"dashboard.actions", "Actions"}, {"global.jump", "Find"}, {"global.help", "Help"}}
 		if m.width >= 95 {
 			hints = append(hints, hint{"dashboard.actionRecover", "Recover"})
-			hints = append(hints, hint{"global.saved", "Views"}, hint{"global.commands", "Actions"})
+			hints = append(hints, hint{"global.github", "GitHub"}, hint{"global.saved", "Views"}, hint{"global.commands", "Actions"})
 		}
 	case stateIssues:
 		hints = append(hints, hint{"navigation.up", "Move"}, hint{"navigation.open", "Open"}, hint{"issues.find", "Find"}, hint{"issues.columns", "Fields"}, hint{"global.help", "Help"})
@@ -1135,6 +1194,8 @@ func (m AppModel) footerHelp() string {
 		hints = append(hints, hint{"navigation.up", "Move"}, hint{"navigation.open", "Expand"}, hint{"boards.find", "Find"}, hint{"global.help", "Help"})
 	case stateArticles:
 		hints = append(hints, hint{"navigation.up", "Move"}, hint{"navigation.open", "Read"}, hint{"articles.find", "Find"}, hint{"articles.refresh", "Refresh"}, hint{"global.help", "Help"})
+	case stateGitHub:
+		return m.github.footerHelp(m.actionHint)
 	case stateArticleDetail:
 		if m.articles.editing {
 			return StyleHelp.Render("Esc Cancel · Tab Fields · Ctrl+S Save")
@@ -1213,6 +1274,8 @@ func (m AppModel) View() string {
 		childView = m.form.View()
 	case stateArticles, stateArticleDetail:
 		childView = m.articles.View(m.state == stateArticleDetail)
+	case stateGitHub:
+		childView = m.github.view(m.actionHint)
 	}
 
 	// Routes identify the work item rather than exposing internal screen names.
@@ -1238,6 +1301,11 @@ func (m AppModel) View() string {
 				return data
 			}
 			return "Issue"
+		case stateGitHub:
+			if data != "" {
+				return "GitHub " + data
+			}
+			return "GitHub review"
 		case stateArticles:
 			return "Articles"
 		case stateArticleDetail:

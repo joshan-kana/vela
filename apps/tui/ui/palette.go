@@ -63,7 +63,16 @@ func (m *AppModel) openPalette(kind paletteKind) tea.Cmd {
 
 func (m AppModel) paletteItems() []paletteItem {
 	var items []paletteItem
-
+	if m.state == stateGitHub && m.paletteKind == paletteCommands {
+		for _, action := range actionBindings {
+			if (action.scope == "github" || action.scope == m.github.actionScope()) && m.actionAvailable(action.id) {
+				items = append(items, paletteItem{
+					label: action.description, kind: "GitHub review", actionID: action.id,
+				})
+			}
+		}
+		return fuzzyFilter(items, m.paletteInput.Value(), func(item paletteItem) string { return item.label + " " + item.actionID })
+	}
 	if m.paletteKind == paletteCommands {
 		items = append(items,
 			paletteItem{label: "Jump to...", kind: "Navigation", actionID: "global.jump"},
@@ -77,6 +86,7 @@ func (m AppModel) paletteItems() []paletteItem {
 			paletteItem{label: "Search issues", kind: "Action", actionID: "global.search"},
 			paletteItem{label: "Refresh", kind: "Action", actionID: m.refreshActionID()},
 			paletteItem{label: "Help", kind: "Action", actionID: "global.help"},
+			paletteItem{label: "Review GitHub pull request", kind: "Navigation", actionID: "global.github"},
 			paletteItem{label: "Switch YouTrack server", kind: "Account", actionID: "switch-server"},
 		)
 		if m.state == stateDashboard {
@@ -306,10 +316,23 @@ func (m AppModel) refreshActionID() string {
 }
 
 func (m *AppModel) performAction(id string) tea.Cmd {
+	if m.state == stateGitHub && strings.HasPrefix(id, "github.") {
+		next, cmd := m.github.performAction(id)
+		m.github = next
+		return cmd
+	}
 	switch id {
 	case "issues.actionRecover", "dashboard.actionRecover", "detail.actionRecover":
 		m.openQuickRecovery()
 		return nil
+	case "global.github":
+		m.history = append(m.history, navEntry{state: m.state, data: m.stateData})
+		return m.switchState(stateGitHub, "", false)
+	case "detail.review":
+		if m.state != stateDetail {
+			return nil
+		}
+		return m.openLinkedGitHub()
 	case "global.jump":
 		return m.openPalette(paletteJump)
 	case "global.saved":

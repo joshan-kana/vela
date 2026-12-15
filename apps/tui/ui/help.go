@@ -44,6 +44,12 @@ func (m AppModel) helpEntries() []shortcutHelp {
 				continue
 			}
 			if action.scope == scope {
+				if m.state == stateGitHub && action.id == "global.help" && !m.helpNeedsModifier() {
+					for _, key := range m.assignedKeys(action) {
+						entries = append(entries, shortcutHelp{key: displayKey(key), meaning: action.description})
+					}
+					continue
+				}
 				hint := m.actionHints(action.id)
 				if action.id == "global.help" && m.helpNeedsModifier() {
 					hint = m.modifiedHelpHint()
@@ -53,6 +59,9 @@ func (m AppModel) helpEntries() []shortcutHelp {
 				}
 			}
 		}
+	}
+	if m.state == stateGitHub && m.github.composer == reviewNoComposer && m.github.confirm == "" && !m.github.findActive && !m.github.busy {
+		entries = append(entries, shortcutHelp{key: "Esc", meaning: "Back"})
 	}
 	if m.state == stateForm && !m.form.loading && !m.form.projectPickerOpen &&
 		!m.form.choiceOpen && !m.form.dateOpen && !m.form.filepickerActive &&

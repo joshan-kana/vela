@@ -80,10 +80,27 @@ func (m AppModel) actionAvailable(id string) bool {
 	if action.scope == "calendar" {
 		return m.state == stateForm && m.form.dateOpen && !m.form.loading
 	}
+	if m.state == stateGitHub {
+		if action.scope == "global" {
+			switch id {
+			case "global.help":
+				if m.github.composer != reviewNoComposer || m.github.findActive || m.github.confirm != "" || m.github.busy {
+					return m.modifiedHelpHint() != ""
+				}
+				return true
+			case "global.commands":
+				return m.github.ref.Number != 0 && m.github.composer == reviewNoComposer &&
+					m.github.confirm == "" && !m.github.busy && !m.github.findActive
+			default:
+				return false
+			}
+		}
+		return m.github.actionAvailable(id)
+	}
 
 	if action.scope == "global" {
 		if m.state == stateWelcome {
-			return id == "global.help" && m.modifiedHelpHint() != ""
+			return id == "global.github" || (id == "global.help" && m.modifiedHelpHint() != "")
 		}
 		if m.childOwnsKeyboard() || m.isAnyInputFocused() || m.paletteShow || m.savedShow || m.searchShow {
 			return id == "global.help" && m.modifiedHelpHint() != ""
@@ -258,7 +275,16 @@ func (m AppModel) helpScopes() []string {
 	if m.savedShow {
 		return []string{"global", "saved"}
 	}
-
+	if m.state == stateGitHub {
+		if m.github.composer != reviewNoComposer || m.github.confirm != "" || m.github.findActive || m.github.busy {
+			return []string{"global"}
+		}
+		scopes := []string{"global", "github", "navigation"}
+		if child := m.github.actionScope(); child != "github" {
+			scopes = append(scopes, child)
+		}
+		return scopes
+	}
 	if m.state == stateDetail {
 		if m.detail.mode == modeCommentInput || m.detail.mode == modeCommentEdit {
 			return []string{"global", "comment"}

@@ -98,6 +98,29 @@ func TestIssueActionMenuRemainsAvailableWithoutCustomActions(t *testing.T) {
 	}
 }
 
+func TestInvalidManagedShortcutIsVisibleOnDirectGitHubLaunch(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	path, err := config.ManagedPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(`{"keybindings":{"detail.comment":["e"]}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	app := NewAppModel("owner/repo#12")
+	if app.state != stateGitHub || !app.isStatusErr || !strings.Contains(app.status, "conflicts") {
+		t.Fatalf("direct GitHub launch concealed invalid declarative settings: state=%v status=%q", app.state, app.status)
+	}
+	app.width, app.height = 100, 32
+	if !strings.Contains(app.View(), "Configuration error") {
+		t.Fatal("configuration error is not visible on initial screen")
+	}
+}
+
 func TestInvalidCommandsNeverCreateAmbiguousRecoveryCheckpoints(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	client := ytcli.NewClient()

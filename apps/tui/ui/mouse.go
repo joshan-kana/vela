@@ -89,6 +89,14 @@ func (m AppModel) handleMouse(event tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return m.clickTableList(event.X, event.Y, m.boards.View(), m.boards.table)
 	case stateIssues:
 		return m.clickTableList(event.X, event.Y, m.issues.View(), m.issues.table)
+	case stateGitHub:
+		if m.github.pull == nil || m.github.busy || m.github.confirm != "" || m.github.composer != reviewNoComposer || m.github.findActive {
+			return m, nil
+		}
+		if pane, ok := m.github.pointerTab(x, event.Y, m.actionHint); ok {
+			return m, m.github.showPane(pane)
+		}
+		return m.clickGitHubList(event.Y)
 	}
 	return m, nil
 }
@@ -236,6 +244,8 @@ func (m *AppModel) scrollWithPointer(direction tea.KeyType) tea.Cmd {
 		m.detail, cmd = m.detail.Update(key)
 	case stateForm:
 		m.form, cmd = m.form.Update(key)
+	case stateGitHub:
+		m.github, cmd = m.github.update(key)
 	case stateArticles, stateArticleDetail:
 		m.articles, cmd = m.articles.Update(key, m.state == stateArticleDetail)
 	}
@@ -501,6 +511,108 @@ func (m AppModel) clickDashboard(x, y int) (tea.Model, tea.Cmd) {
 	}
 	var cmd tea.Cmd
 	m.dashboard, cmd = m.dashboard.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	return m, cmd
+}
+
+func (m githubModel) pointerTab(x, y int, hint func(string) string) (reviewPane, bool) {
+	short := []string{"Info", "Files", "Commits", "Threads", "CI", "Talk", "Draft"}
+	ids := []string{"github.overview", "github.files", "github.commits", "github.threads", "github.checks", "github.conversation", "github.draft"}
+	first := 0
+	last := len(ids)
+	if m.width-5 < 95 {
+		if y != 2 && y != 3 {
+			return 0, false
+		}
+		if y == 2 {
+			last = 3
+		} else {
+			first = 3
+		}
+	} else if y != 2 {
+		return 0, false
+	}
+	at := 0
+	for i := first; i < last; i++ {
+		name := reviewPaneNames[i]
+		if m.width-5 < 70 {
+			name = short[i]
+		}
+		label := hint(ids[i]) + " " + name
+		if reviewPane(i) == m.pane {
+			label = "[" + label + "]"
+		}
+		end := at + ansi.StringWidth(label)
+		if x >= at && x < end {
+			return reviewPane(i), true
+		}
+		at = end + 2
+	}
+	return 0, false
+}
+
+// The content viewport follows the same header, error and selection budgets
+// as githubModel.view. Only visible records can be chosen by pointer.
+func (m AppModel) clickGitHubList(y int) (tea.Model, tea.Cmd) {
+	g := &m.github
+	if g.inThread || g.pane == reviewOverview || g.pane == reviewConversation {
+		return m, nil
+	}
+	header := 4
+	if g.width-5 < 95 {
+		header++
+	}
+	if g.err != nil {
+		header++
+	}
+	if g.authErr != nil {
+		header++
+	}
+	if g.busy || g.uncertain != "" {
+		header++
+	}
+	if g.status != "" {
+		header++
+	}
+	if g.pane == reviewDraft && g.draft.HeadSHA != "" && g.pull != nil && g.draft.HeadSHA != g.pull.Head.SHA && len(g.draft.Pending) > 0 {
+		header++
+	}
+	if g.loading != "" {
+		header++
+	}
+	if g.findActive || (g.filterQuery != "" && !g.inDiff && !g.inThread) {
+		header++
+	}
+	available := max(1, max(3, g.height)-header-1)
+	count := g.paneCount()
+	selected := g.selected
+	if g.inDiff && g.pane == reviewFiles {
+		count = 2 + len(g.diff)
+		selected += 2
+	}
+	if count == 0 || y < header || y >= header+available {
+		return m, nil
+	}
+	scroll := g.scroll
+	if selected >= 0 {
+		scroll = max(0, selected-available+1)
+	}
+	scroll = min(scroll, max(0, count-available))
+	position := scroll + y - header
+	if position < 0 || position >= count {
+		return m, nil
+	}
+	if g.inDiff {
+		if position < 2 {
+			return m, nil
+		}
+		position -= 2
+	}
+	if position != g.selected {
+		g.selected = position
+		return m, nil
+	}
+	var cmd tea.Cmd
+	m.github, cmd = m.github.updateKey(tea.KeyMsg{Type: tea.KeyEnter})
 	return m, cmd
 }
 

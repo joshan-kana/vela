@@ -121,7 +121,7 @@ func Validate(bindings map[string][]string) error {
 					chosen = other.Keys
 				}
 				if contains(chosen, key) {
-					return fmt.Errorf("%q conflicts with %s", key, other.ID)
+					return fmt.Errorf("%s key %q conflicts with %s", id, key, other.ID)
 				}
 			}
 		}
