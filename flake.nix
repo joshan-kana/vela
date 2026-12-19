@@ -31,7 +31,7 @@
       pre-commit-hooks,
       ...
     }:
-    flake-utils.lib.eachSystem
+    (flake-utils.lib.eachSystem
       [
         "x86_64-linux"
         "aarch64-linux"
@@ -189,6 +189,7 @@
 
             programs = {
               clang-format.enable = true;
+              gofmt.enable = true;
               deadnix.enable = true;
               yamllint = {
                 enable = true;
@@ -306,8 +307,10 @@
                 command = pkgs.lib.getExe pkgs.editorconfig-checker;
                 options = [ "-disable-indent-size" ];
                 includes = [ "*" ];
+                # gofmt validates Go syntax, including indentation inside raw literals.
                 excludes = [
                   "*.bat"
+                  "*.go"
                   "*.jar"
                   "*.keystore"
                   "*.png"
@@ -385,6 +388,8 @@
               pkgs.git
               pkgs.nix
               pkgs.nodejs_24
+              pkgs.go
+              pkgs.nix-update
               pkgs.prefetch-npm-deps
               pkgs.python3
               rustToolchain
@@ -398,6 +403,16 @@
 
               echo "Updating Cargo dependencies..."
               cargo update
+
+              echo "Updating Go dependencies..."
+              (
+                cd apps/tui
+                go get -u ./...
+                go mod tidy
+              )
+
+              echo "Refreshing Go vendor hash..."
+              nix-update --flake --system "$(nix eval --raw --impure --expr builtins.currentSystem)" --version skip --no-src vela-tui
 
               echo "Updating npm dependencies..."
               (
@@ -434,6 +449,52 @@
             '';
           };
 
+          tuiPackage = pkgs.buildGoModule rec {
+            pname = "vela-tui";
+            version = "0.8.7";
+            src = ./apps/tui;
+            subPackages = [ "." ];
+            nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.makeWrapper ];
+            nativeCheckInputs = with pkgs; [
+              go-tools
+              golangci-lint
+            ];
+            vendorHash = "sha256-S7CphdGp6yqlVxxjEOPBbum6iA857DxP5Fh0onPJPWE=";
+            ldflags = [
+              "-s"
+              "-w"
+              "-X main.version=${version}"
+            ];
+            preCheck = ''
+              go vet ./...
+              HOME="$TMPDIR" staticcheck ./...
+              HOME="$TMPDIR" golangci-lint run --no-config --enable-only errcheck,bodyclose,nilerr,errorlint,ineffassign,unused ./...
+            '';
+            checkPhase = ''
+              runHook preCheck
+              go test ./...
+              runHook postCheck
+            '';
+            postInstall = ''
+              mv "$out/bin/tui" "$out/bin/vela-tui"
+            '';
+            postFixup = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+              wrapProgram "$out/bin/vela-tui" --prefix PATH : ${
+                pkgs.lib.makeBinPath [
+                  pkgs.xdg-utils
+                  pkgs.wl-clipboard
+                  pkgs.xclip
+                ]
+              }
+            '';
+            meta = {
+              description = "Keyboard-driven YouTrack terminal client";
+              homepage = "https://github.com/joshan-kana/vela";
+              mainProgram = "vela-tui";
+              platforms = pkgs.lib.platforms.unix;
+            };
+          };
+
           mkDevShell = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.mkShellNoCC else pkgs.mkShell;
         in
         {
@@ -445,23 +506,24 @@
             meta.description = "Update Vela's unpinned dependencies and validate the result";
           };
 
-          packages =
-            pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin || pkgs.stdenv.hostPlatform.isx86_64)
-              {
-                android-emulator = pkgs.androidenv.emulateApp {
-                  name = "vela-android-emulator";
-                  platformVersion = "36";
-                  abiVersion = emulatorAbi;
-                  systemImageType = "google_apis";
-                  deviceName = "vela-api36-${emulatorAbi}";
-                  androidUserHome = "$HOME/.cache/vela/android-emulator";
-                  configOptions = {
-                    "hw.keyboard" = "yes";
-                    "hw.gpu.enabled" = "yes";
-                    "hw.gpu.mode" = "auto";
-                  };
-                };
+          packages = {
+            vela-tui = tuiPackage;
+          }
+          // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin || pkgs.stdenv.hostPlatform.isx86_64) {
+            android-emulator = pkgs.androidenv.emulateApp {
+              name = "vela-android-emulator";
+              platformVersion = "36";
+              abiVersion = emulatorAbi;
+              systemImageType = "google_apis";
+              deviceName = "vela-api36-${emulatorAbi}";
+              androidUserHome = "$HOME/.cache/vela/android-emulator";
+              configOptions = {
+                "hw.keyboard" = "yes";
+                "hw.gpu.enabled" = "yes";
+                "hw.gpu.mode" = "auto";
               };
+            };
+          };
 
           devShells.default = mkDevShell {
             packages =
@@ -473,6 +535,9 @@
                 cmake
                 formatRepo
                 git
+                go
+                go-tools
+                golangci-lint
                 jdk17
                 jq
                 nixd
@@ -504,7 +569,9 @@
           };
 
           checks = {
+            vela-tui = tuiPackage;
             repo-quality = treefmt.config.build.check self;
+            settings-module = import ./nix/settings-module-check.nix { inherit pkgs self; };
             rust-workspace = rustWorkspaceCheck;
           }
           // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
@@ -514,5 +581,9 @@
             macos-app = macosAppCheck;
           };
         }
-      );
+      )
+    )
+    // {
+      homeManagerModules.default = import ./nix/home-manager.nix { inherit self; };
+    };
 }

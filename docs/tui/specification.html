@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Vela · Terminal Experience Specification</title>
+    <meta
+      name="description"
+      content="Interactive reference for Vela terminal navigation, focus, hints, layout, feedback and recovery."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          13px/1.55 ui-monospace,
+          SFMono-Regular,
+          "SF Mono",
+          Menlo,
+          Monaco,
+          Consolas,
+          monospace;
+        --bg: #0c111a;
+        --surface: #151e2b;
+        --raised: #202c3e;
+        --border: #35465f;
+        --text: #eff4fb;
+        --muted: #adbed2;
+        --accent: #c19aff;
+        --accent-soft: #342a4d;
+        --good: #86dec3;
+        --bad: #f3adb1;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #eef3f9;
+        --surface: #fff;
+        --raised: #e6edf7;
+        --border: #c2ccdc;
+        --text: #1b2b40;
+        --muted: #4b617b;
+        --accent: #6e4aae;
+        --accent-soft: #e9dffc;
+        --good: #207453;
+        --bad: #b34655;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--bg);
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      a {
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .mast {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+      }
+      .mast-inner {
+        max-width: 1600px;
+        margin: auto;
+        padding: 13px 24px;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .brand-mark {
+        border-radius: 12px;
+        border: 1px solid var(--accent);
+        background: var(--accent-soft);
+        padding: 6px 12px;
+        font-size: 24px;
+      }
+      .brand small {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .layout {
+        max-width: 1600px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 205px minmax(0, 1fr) 190px;
+        align-items: start;
+        gap: 25px;
+        padding: 27px 24px 75px;
+      }
+      .side,
+      .inspector {
+        position: sticky;
+        top: 100px;
+        max-height: calc(100dvh - 120px);
+        overflow: auto;
+      }
+      .side input {
+        width: 100%;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        padding: 10px;
+        margin: 9px 0;
+        color: var(--text);
+      }
+      .side a {
+        display: block;
+        padding: 9px 10px;
+        text-decoration: none;
+        border-radius: 9px;
+        color: var(--muted);
+      }
+      .side a:hover,
+      .side a[aria-current="location"] {
+        color: var(--text);
+        background: var(--accent-soft);
+      }
+      .main {
+        min-width: 0;
+      }
+      .intro {
+        margin: 3px 0 33px;
+      }
+      h1 {
+        font-size: clamp(30px, 3.6vw, 48px);
+        line-height: 1.14;
+        letter-spacing: -0.055em;
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0;
+      }
+      h3 {
+        font-size: 12px;
+        margin: 0 0 7px;
+      }
+      p {
+        line-height: 1.75;
+      }
+      .intro p {
+        max-width: 770px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .eyebrow,
+      .group-label {
+        color: var(--accent);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+      .section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        margin: 22px 0;
+        scroll-margin-top: 88px;
+      }
+      .head {
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 12px;
+        align-items: start;
+        justify-content: space-between;
+      }
+      .head p {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 5px 0 0;
+      }
+      .body {
+        padding: 20px;
+      }
+      .tag,
+      .control,
+      .key {
+        border: 1px solid var(--border);
+        background: var(--raised);
+        border-radius: 7px;
+      }
+      .tag {
+        font-size: 10px;
+        padding: 5px 9px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .control {
+        padding: 8px 10px;
+      }
+      .control[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .key {
+        display: inline-block;
+        min-width: 22px;
+        padding: 1px 6px;
+        text-align: center;
+        border-bottom-width: 2px;
+        font-size: 11px;
+      }
+      .rule {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .rule:last-child {
+        border: 0;
+      }
+      .rule p {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .card {
+        background: var(--raised);
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .card p {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 0;
+      }
+      .card.good {
+        border-color: var(--good);
+      }
+      .card.bad {
+        border-color: var(--bad);
+      }
+      .card.good h3 {
+        color: var(--good);
+      }
+      .card.bad h3 {
+        color: var(--bad);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 11px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+        padding: 11px;
+      }
+      th {
+        color: var(--accent);
+      }
+      td:last-child {
+        color: var(--muted);
+      }
+      .stage-toolbar {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .stage {
+        border-radius: 12px;
+        background: var(--raised);
+        padding: 16px;
+        overflow: auto;
+      }
+      .terminal {
+        --cols: 80;
+        --rows: 24;
+        width: min(100%, calc(var(--cols) * 1ch + 30px));
+        height: calc(var(--rows) * 19.2px + 28px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-width: min(100%, 270px);
+        margin: auto;
+        padding: 13px;
+        background: #16171b;
+        color: #eee9f0;
+        border: 1px solid #74617a;
+        border-radius: 9px;
+        font:
+          12px/1.6 ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+      }
+      .term-title {
+        color: #d08aff;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      .term-query {
+        padding: 4px 0 8px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #5b4d66;
+      }
+      .term-query input {
+        background: transparent;
+        border: 0;
+        width: 84%;
+        outline: 0;
+        color: #e8e4ee;
+        font: inherit;
+      }
+      .term-query input:focus-visible {
+        outline: 1px solid #d08aff;
+      }
+      #results {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+      }
+      .term-title,
+      .term-query,
+      .term-footer {
+        flex-shrink: 0;
+      }
+      .result {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        padding: 3px 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .result.active {
+        background: #55c0df;
+        color: #0e1920;
+        font-weight: 700;
+      }
+      .term-footer {
+        border-top: 1px solid #4c4054;
+        color: #bcb2c7;
+        padding-top: 9px;
+        margin-top: 13px;
+        font-size: 11px;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 12px;
+      }
+      .status {
+        min-height: 20px;
+        color: var(--good);
+        font-size: 11px;
+        margin-top: 10px;
+      }
+      .inspector-panel {
+        padding: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      .inspector-panel p {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .inspector-group {
+        display: grid;
+        gap: 8px;
+        margin-top: 20px;
+      }
+      .inspector-group .control {
+        text-align: left;
+      }
+      .inspector-group .key {
+        justify-self: start;
+      }
+      @media (max-width: 1050px) {
+        .layout {
+          grid-template-columns: 175px minmax(0, 1fr);
+        }
+        .inspector {
+          position: static;
+          grid-column: 2;
+        }
+      }
+      @media (max-width: 680px) {
+        .layout {
+          display: block;
+          padding: 17px 14px;
+        }
+        .side {
+          position: static;
+          max-height: none;
+          margin-bottom: 25px;
+        }
+        .side nav {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .head,
+        .body {
+          padding: 14px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="mast-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">◈</div>
+          <div>
+            <strong>Vela · Terminal</strong
+            ><small>Experience specification</small>
+          </div>
+        </div>
+        <button
+          class="control"
+          id="themeToggle"
+          type="button"
+          aria-pressed="false"
+        >
+          Light theme
+        </button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="side" aria-label="Specification navigation">
+        <label class="group-label" for="navFilter">Explore contracts</label>
+        <input type="search" id="navFilter" placeholder="Find a section…" />
+        <nav id="nav">
+          <a href="#foundation">01 / Foundations</a>
+          <a href="#navigation">02 / Navigation and focus</a>
+          <a href="#hints">03 / Keyhints and Help</a>
+          <a href="#components">04 / Controls and dialogs</a>
+          <a href="#visual">05 / Visual language</a>
+          <a href="#workflows">06 / Workflows</a>
+          <a href="#resilience">07 / Feedback and recovery</a>
+          <a href="#validation">08 / Edge conditions</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <div class="intro">
+          <span class="eyebrow">Vela / Terminal interaction model</span>
+          <h1>One interaction model.<br />Every screen.</h1>
+          <p>
+            Keyboard and pointer are two paths to the same action. The active
+            context owns focus, input, visible shortcuts, availability, and
+            resulting state. The written contracts below are normative; the
+            specimens make them easy to inspect.
+          </p>
+          <span class="tag">Normative rules + interactive examples</span>
+          <span class="tag">45×16 · 80×24 · Wide</span>
+        </div>
+        <section class="section" id="foundation">
+          <div class="head">
+            <div>
+              <h2>01 / Foundations</h2>
+              <p>One authoritative meaning for every interaction.</p>
+            </div>
+            <span class="tag">Required</span>
+          </div>
+          <div class="body">
+            <div class="rule">
+              <strong>Semantic actions</strong>
+              <p>
+                Every operation has a stable action identity independent of its
+                physical shortcut. Execution, hints, Help, command search and
+                pointer controls must consult the same active context and
+                availability. Don't duplicate action behavior under ad hoc key
+                handlers.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Single foreground owner</strong>
+              <p>
+                Only the foreground dialog or focused editor handles input. A
+                modal consumes Escape, navigation and pointer events; they
+                cannot leak into the underlying screen. Closing restores
+                previous focus, cursor, selection and unfinished content.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Truthful state</strong>
+              <p>
+                Show real selected, focused, unavailable, pending, failed, and
+                confirmed-success states. Do not report success before server
+                acknowledgement or discard uncertain work.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="navigation">
+          <div class="head">
+            <div>
+              <h2>02 / Navigation and focus</h2>
+              <p>
+                Component type defines the keys; the screen does not invent
+                exceptions casually.
+              </p>
+            </div>
+            <span class="tag">Keyboard</span>
+          </div>
+          <div class="body">
+            <table>
+              <thead>
+                <tr>
+                  <th>Surface</th>
+                  <th>Movement</th>
+                  <th>Tab / Shift+Tab</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Browsing lists</td>
+                  <td>↑↓ and j/k; h/l for actual horizontal movement</td>
+                  <td>Next / previous section</td>
+                </tr>
+                <tr>
+                  <td>Search results</td>
+                  <td>↑↓ or Ctrl+P/N; j/k are typed text</td>
+                  <td>Next / previous result</td>
+                </tr>
+                <tr>
+                  <td>Form</td>
+                  <td>
+                    Arrow keys where relevant; text edits the focused field
+                  </td>
+                  <td>Next / previous field</td>
+                </tr>
+                <tr>
+                  <td>Help browse / filter</td>
+                  <td>Browse: ↑↓ or j/k. Filter: ↑↓ or Ctrl+P/N</td>
+                  <td>Not needed in Help</td>
+                </tr>
+                <tr>
+                  <td>Calendar/grid</td>
+                  <td>hjkl and arrows along the same axes</td>
+                  <td>Separate controls when present</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="grid" style="margin-top: 15px">
+              <div class="card good">
+                <h3>✓ Paired navigation</h3>
+                <p>
+                  Tab advances a search result and Shift+Tab reverses. The
+                  cursor remains visible. Search input retains ordinary
+                  printable characters.
+                </p>
+              </div>
+              <div class="card bad">
+                <h3>✕ Broken symmetry</h3>
+                <p>
+                  Tab advances but Shift+Tab does nothing; Help advertises
+                  arrows but omits Tab; a pressed Esc closes the underlying
+                  editor.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="hints">
+          <div class="head">
+            <div>
+              <h2>03 / Keyhints and Help</h2>
+              <p>
+                The closest useful hint, without stale or duplicated controls.
+              </p>
+            </div>
+            <span class="tag">Live specimen</span>
+          </div>
+          <div class="body">
+            <div class="stage-toolbar" role="group" aria-label="Specimen scene">
+              <button
+                type="button"
+                class="control"
+                data-scene="jump"
+                aria-pressed="true"
+              >
+                Jump picker
+              </button>
+              <button
+                type="button"
+                class="control"
+                data-scene="help"
+                aria-pressed="false"
+              >
+                Searchable Help
+              </button>
+              <button
+                type="button"
+                class="control"
+                data-scene="form"
+                aria-pressed="false"
+              >
+                Form focus
+              </button>
+            </div>
+            <div class="stage">
+              <div
+                class="terminal"
+                id="terminal"
+                aria-label="Interactive Vela terminal specimen"
+              >
+                <div class="term-title" id="termTitle">
+                  Jump to an issue, project or saved view
+                </div>
+                <div class="term-query">
+                  /
+                  <input
+                    id="termSearch"
+                    type="text"
+                    placeholder="Type to search"
+                    aria-label="Search specimen"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+                <div
+                  id="results"
+                  role="listbox"
+                  aria-label="Specimen results"
+                ></div>
+                <div class="term-footer" id="termFooter"></div>
+              </div>
+              <div
+                class="status"
+                id="termStatus"
+                role="status"
+                aria-live="polite"
+              >
+                Try Tab, Shift+Tab, arrows, search or mouse selection.
+              </div>
+            </div>
+            <p class="note">
+              The specimen demonstrates the expected interaction locally; it
+              never contacts YouTrack or replaces validation of the real Bubble
+              Tea client.
+            </p>
+            <div class="rule">
+              <strong>Five-level hint hierarchy</strong>
+              <p>
+                Global actions belong in Help/Commands. The one shared footer
+                shows current navigation and high-value actions. Item-specific
+                shortcuts appear beside their item. Active dialogs own their
+                instructions and suppress parent hints. Full Help shows every
+                assigned binding.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Availability</strong>
+              <p>
+                Display active controls with effective bindings. Keep a relevant
+                temporarily disabled control stable and explain why. Hide
+                non-applicable actions rather than advertising a shortcut that
+                silently does nothing. Fully unbound actions remain discoverable
+                by action name.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Searchable Help</strong>
+              <p>
+                In browsing mode, ? opens Help; focused text accepts a modified
+                Help binding such as Ctrl+Y without consuming typed ?. Press /
+                in Help to filter by action name or shortcut. In filter mode, ↑↓
+                and Ctrl+P/N navigate; typing remains text. Esc leaves the
+                filter, then closes Help on a second press.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Remapping</strong>
+              <p>
+                Runtime binding changes immediately update dispatch, full Help,
+                visible hints and command search. When an assignment is
+                replaced, the old key no longer executes the former action.
+                Invalid mappings preserve the previously working configuration.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="components">
+          <div class="head">
+            <div>
+              <h2>04 / Controls and dialogs</h2>
+              <p>Shared rules for related surface types.</p>
+            </div>
+            <span class="tag">Components</span>
+          </div>
+          <div class="body grid">
+            <div class="card">
+              <h3>Lists and results</h3>
+              <p>
+                Focus, selection, and activation have separate feedback. One
+                click selects; clicking the selected row activates. Enter
+                activates the same semantic action.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Searchable picker</h3>
+              <p>
+                Typing filters results immediately, resets selection
+                predictably, and never activates unmodified printable shortcuts.
+                Navigation pairs work while text is focused.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Modal dialog</h3>
+              <p>
+                Foreground dialog owns keyboard and mouse; background controls
+                are inert. Visible confirmation, cancel, and back instructions
+                match the real bindings.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Form and editor</h3>
+              <p>
+                Tab/Shift+Tab traverse fields. Enter inserts a newline where
+                documented; saving is explicit. Leaving a form must not silently
+                lose drafts. Schema-defined fields use their rendered layout for
+                pointer targets, never inferred field-name matches. A calendar
+                click selects a day, and a second click applies it.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Commands and Help</h3>
+              <p>
+                Ctrl+K finds executable actions. Help describes current context
+                and effective shortcuts. Both use the action registry and
+                availability state.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Mouse and wheel</h3>
+              <p>
+                Use measured terminal-cell hitboxes; clicks cannot leak through
+                overlays. Non-interactive headings never change focus. The wheel
+                scrolls the owning surface without changing form focus,
+                independent of keyboard remapping.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="visual">
+          <div class="head">
+            <div>
+              <h2>05 / Visual language</h2>
+              <p>Quiet, responsive terminal composition.</p>
+            </div>
+            <span class="tag">Cell-based</span>
+          </div>
+          <div class="body">
+            <div class="rule">
+              <strong>Hierarchy</strong>
+              <p>
+                Monospace headings, legible body content, quieter metadata and
+                contextual guidance. Selection, focus, disabled, and error
+                states remain distinguishable without relying only on colour.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Theme ownership</strong>
+              <p>
+                The default theme inherits the terminal's ANSI palette rather
+                than choosing application-specific colours. Linear, Catppuccin,
+                Teams, and Stylix are explicit alternatives; selected, focused,
+                disabled, and error states retain their meaning in every
+                palette.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>One application frame</strong>
+              <p>
+                One route/status bar, one shared footer, common padding and
+                borders. Do not compete with separate bottom bars inside every
+                component.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Responsive</strong>
+              <p>
+                At 45×16, preserve the selected item and a way to exit; 80×24
+                preserves a useful reading region; wide adds meaningful context.
+                Screens inherit current dimensions when account models are
+                rebuilt without requiring manual resize.
+              </p>
+            </div>
+            <div class="grid" style="margin-top: 15px">
+              <div class="card good">
+                <h3>✓ Compact</h3>
+                <p>
+                  Active control remains accessible. Long text scrolls and
+                  keyhints don't cover content. Dialogs keep Close/Back visible.
+                </p>
+              </div>
+              <div class="card bad">
+                <h3>✕ Clipped or empty</h3>
+                <p>
+                  Zero-size models create cramped issue views, long descriptions
+                  spill outside borders, or huge blank regions displace content.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="workflows">
+          <div class="head">
+            <div>
+              <h2>06 / Workflows</h2>
+              <p>Consistent control behavior across the whole application.</p>
+            </div>
+            <span class="tag">Coverage</span>
+          </div>
+          <div class="body">
+            <table>
+              <thead>
+                <tr>
+                  <th>Destination</th>
+                  <th>Required experience</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Welcome and accounts</td>
+                  <td>
+                    Independent focused URL/token fields, saved-server chooser,
+                    modified Help, clear auth errors, correct dimensions after
+                    login.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Home and My Work</td>
+                  <td>
+                    Reversible section/row navigation, selected preview and
+                    truthful actions; work query discovery uses configured or
+                    saved semantics.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Jump, Commands, Saved</td>
+                  <td>
+                    Fuzzy search, paired result movement, mouse selection, help
+                    reflecting current bindings and focus.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Issues and reading</td>
+                  <td>
+                    List movement, reversible sections, scrollable description
+                    via j/k or arrows, readable activity and related content.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Fields, forms, time</td>
+                  <td>
+                    Schema-defined choices, focus-safe editing, explicit save
+                    and cancel, recoverable local drafts.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Attachments and recovery</td>
+                  <td>
+                    Inspect exact pending work, confirm acknowledgement, never
+                    automatically replay uncertain writes.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="section" id="resilience">
+          <div class="head">
+            <div>
+              <h2>07 / Feedback and recovery</h2>
+              <p>Represent actual outcomes, not intentions.</p>
+            </div>
+            <span class="tag">State</span>
+          </div>
+          <div class="body">
+            <div class="grid">
+              <div class="card good">
+                <h3>✓ Failed action, usable Home</h3>
+                <p>
+                  Rejected quick action reports a specific error while Home
+                  remains loaded and recovery is accessible.
+                </p>
+              </div>
+              <div class="card bad">
+                <h3>✕ Wrong error owner</h3>
+                <p>
+                  A failed write replaces an already loaded workspace with
+                  “Could not load your workspace”.
+                </p>
+              </div>
+            </div>
+            <div class="rule">
+              <strong>Operation state</strong>
+              <p>
+                Idle → pending → confirmed success, error or uncertain outcome.
+                Feedback belongs to the affected control. Discrete actions
+                activate once per key-down; repeated input must not duplicate
+                writes.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Drafts and privacy</strong>
+              <p>
+                Drafts are private and account-scoped. Stale editors cannot
+                overwrite newer state; uncertain operations retain exact
+                identities. Secrets never enter generated assets or client
+                status messages.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="validation">
+          <div class="head">
+            <div>
+              <h2>08 / Edge conditions and acceptance</h2>
+              <p>
+                Observable behavior, not a checklist of implementation details.
+              </p>
+            </div>
+            <span class="tag">Validation</span>
+          </div>
+          <div class="body">
+            <div class="rule">
+              <strong>Keyboard-only</strong>
+              <p>
+                Search using letters including j/k, navigate forward and
+                reverse, activate and cancel every component. Dismiss Help while
+                another editor is focused; no escaping to parent handlers.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Pointer</strong>
+              <p>
+                Click selected/unselected rows and scroll every owner at 45×16,
+                80×24 and wide. Selection and activation must correspond to the
+                rendered row and match keyboard outcomes.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Availability</strong>
+              <p>
+                Exercise enabled, disabled, unbound, unavailable and pending
+                actions; no keyhint that silently does nothing, and no stale
+                background hint under an overlay.
+              </p>
+            </div>
+            <div class="rule">
+              <strong>Failure and recovery</strong>
+              <p>
+                Test loading failure separately from write failure, account
+                switching, preserved drafts, interrupted writes and explicit
+                recovery with an isolated fixture or read-only YouTrack
+                browsing.
+              </p>
+            </div>
+            <p class="note">
+              Specimen interaction is not a test result. The real Vela TUI must
+              pass corresponding behavior-based tests and live keyboard/pointer
+              validation.
+            </p>
+          </div>
+        </section>
+      </main>
+      <aside class="inspector" aria-label="Specimen inspector">
+        <div class="inspector-panel">
+          <span class="group-label">Specimen inspector</span>
+          <h3>Terminal conditions</h3>
+          <p>
+            Change width to explore the composition. This page is self-contained
+            and does not modify Vela settings.
+          </p>
+          <div class="inspector-group" role="group" aria-label="Terminal width">
+            <button
+              class="control"
+              type="button"
+              data-width="45"
+              aria-pressed="false"
+            >
+              45×16 · Compact
+            </button>
+            <button
+              class="control"
+              type="button"
+              data-width="80"
+              aria-pressed="true"
+            >
+              80×24 · Standard
+            </button>
+            <button
+              class="control"
+              type="button"
+              data-width="120"
+              aria-pressed="false"
+            >
+              120×36 · Wide
+            </button>
+          </div>
+          <div class="inspector-group">
+            <span class="group-label">Try these</span>
+            <span><span class="key">Tab</span> Next result</span>
+            <span><span class="key">Shift+Tab</span> Previous</span>
+            <span><span class="key">↑ ↓</span> Move</span>
+            <span><span class="key">Enter</span> Activate</span>
+            <span><span class="key">Esc</span> Back</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <script>
+      "use strict";
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => [...document.querySelectorAll(s)];
+      const scenes = {
+        home: {
+          title: "Home",
+          placeholder: "",
+          items: ["DEMO-1  First issue", "DEMO-2  Second issue"],
+          footer: "Tab Sections · Enter Open · ? Help",
+        },
+        jump: {
+          title: "Jump to an issue, project or saved view",
+          placeholder: "Find issue, project or saved view",
+          items: [
+            "Saved view  Infrastructure - All",
+            "Project     Infrastructure",
+            "Issue       infra-2  Desktop shell interaction model",
+            "Issue       infra-475  Infrastructure docs",
+          ],
+          footer:
+            "↑↓ / Ctrl+P,N Move · Tab/Shift+Tab Next/Prev · Enter Open · Esc Close",
+        },
+        help: {
+          title: "Keyboard shortcuts · issue",
+          placeholder: "Filter shortcuts",
+          items: [
+            "Ctrl+P          Jump to destination",
+            "Ctrl+K          Search actions",
+            "↑ / k           Move up",
+            "↓ / j           Move down",
+            "Tab / Shift+Tab Next / previous section",
+            "a               Assign issue",
+            "s               Change state",
+            "Ctrl+Y          Contextual Help",
+          ],
+          footer: "↑↓ / Ctrl+P,N Move · / Filter · Esc Return · Ctrl+Y Close",
+        },
+        form: {
+          title: "Edit issue · fields",
+          placeholder: "Find field",
+          items: [
+            "Summary          Desktop shell",
+            "Description      Edit description",
+            "Assignee         Unassigned",
+            "Submit           Ctrl+S",
+          ],
+          footer: "Tab/Shift+Tab Fields · Ctrl+S Save · Esc Cancel",
+        },
+      };
+      const state = {
+        scene: "jump",
+        width: 80,
+        rows: 24,
+        selected: 0,
+        query: "",
+        helpFiltering: false,
+      };
+      function items() {
+        return scenes[state.scene].items.filter((v) =>
+          v.toLowerCase().includes(state.query.toLowerCase()),
+        );
+      }
+      function draw() {
+        $("#termTitle").textContent = scenes[state.scene].title;
+        $("#termSearch").placeholder = scenes[state.scene].placeholder;
+        $("#terminal").style.setProperty("--cols", state.width);
+        $("#terminal").style.setProperty("--rows", state.rows);
+        $("#termSearch").closest(".term-query").hidden = state.scene === "home";
+        const rows = items();
+        state.selected = Math.max(0, Math.min(state.selected, rows.length - 1));
+        const target = $("#results");
+        target.replaceChildren();
+        if (!rows.length) {
+          const el = document.createElement("div");
+          el.textContent = "No matching results";
+          target.append(el);
+        }
+        rows.forEach((value, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "result" + (i === state.selected ? " active" : "");
+          b.role = "option";
+          b.setAttribute("aria-selected", String(i === state.selected));
+          b.textContent = (i === state.selected ? "▸ " : "  ") + value;
+          b.addEventListener("click", () => {
+            if (i === state.selected) {
+              $("#termStatus").textContent = "Activated: " + value;
+            } else {
+              state.selected = i;
+              draw();
+              $("#termStatus").textContent = "Selected: " + value;
+            }
+          });
+          target.append(b);
+        });
+        $("#termFooter").textContent =
+          state.scene === "help" && !state.helpFiltering
+            ? "↑↓ / j,k Browse · / Filter · Esc Close · Ctrl+Y Close"
+            : scenes[state.scene].footer;
+      }
+      function move(delta) {
+        const rows = items();
+        if (!rows.length) return;
+        state.selected = Math.max(
+          0,
+          Math.min(rows.length - 1, state.selected + delta),
+        );
+        draw();
+        $("#termStatus").textContent = "Selected: " + rows[state.selected];
+      }
+      function setScene(scene) {
+        state.scene = scene;
+        state.query = "";
+        state.selected = 0;
+        state.helpFiltering = false;
+        $("#termSearch").value = "";
+        $$("[data-scene]").forEach((button) =>
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.scene === scene),
+          ),
+        );
+        draw();
+      }
+      $("#termSearch").addEventListener("input", (e) => {
+        if (state.scene === "help") state.helpFiltering = true;
+        state.query = e.target.value;
+        state.selected = 0;
+        draw();
+      });
+      $("#termSearch").addEventListener("keydown", (e) => {
+        const key = e.key.toLowerCase();
+        if (
+          e.key === "Tab" ||
+          e.key === "ArrowUp" ||
+          e.key === "ArrowDown" ||
+          (e.ctrlKey && (key === "p" || key === "n"))
+        ) {
+          e.preventDefault();
+          move(
+            (e.shiftKey && e.key === "Tab") ||
+              e.key === "ArrowUp" ||
+              key === "p"
+              ? -1
+              : 1,
+          );
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          const row = items()[state.selected];
+          if (row) $("#termStatus").textContent = "Activated: " + row;
+        } else if (
+          e.key === "Escape" ||
+          (state.scene === "help" && e.ctrlKey && key === "y")
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (
+            state.scene === "help" &&
+            e.key === "Escape" &&
+            state.helpFiltering
+          ) {
+            state.helpFiltering = false;
+            e.target.blur();
+            draw();
+            $("#termStatus").textContent =
+              "Returned to Help browsing; filter and selection preserved.";
+          } else {
+            setScene("home");
+            $("#termStatus").textContent =
+              "Closed the foreground dialog; returned to Home.";
+          }
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (
+          state.scene === "help" &&
+          !state.helpFiltering &&
+          event.key === "/" &&
+          !event.ctrlKey &&
+          !event.altKey &&
+          !event.metaKey
+        ) {
+          event.preventDefault();
+          state.helpFiltering = true;
+          $("#termSearch").focus();
+          draw();
+        } else if (
+          state.scene === "help" &&
+          !state.helpFiltering &&
+          event.key === "Escape"
+        ) {
+          event.preventDefault();
+          setScene("home");
+          $("#termStatus").textContent = "Closed Help; returned to Home.";
+        }
+      });
+      $$("[data-scene]").forEach((b) =>
+        b.addEventListener("click", () => {
+          setScene(b.dataset.scene);
+          $("#termStatus").textContent =
+            "Scenario changed. Type and navigate to explore.";
+        }),
+      );
+      $$("[data-width]").forEach((b) =>
+        b.addEventListener("click", () => {
+          state.width = Number(b.dataset.width);
+          state.rows = { 45: 16, 80: 24, 120: 36 }[state.width];
+          $$("[data-width]").forEach((x) =>
+            x.setAttribute("aria-pressed", String(x === b)),
+          );
+          draw();
+        }),
+      );
+      $("#themeToggle").addEventListener("click", (e) => {
+        const light = document.documentElement.dataset.theme !== "light";
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+        e.currentTarget.textContent = light ? "Dark theme" : "Light theme";
+        e.currentTarget.setAttribute("aria-pressed", String(light));
+      });
+      $("#navFilter").addEventListener("input", (e) => {
+        const q = e.target.value.toLowerCase();
+        $$("#nav a").forEach((a) => {
+          a.hidden = !a.textContent.toLowerCase().includes(q);
+        });
+      });
+      window.addEventListener("hashchange", () => {
+        $$("#nav a").forEach((a) =>
+          a.setAttribute(
+            "aria-current",
+            a.hash === location.hash ? "location" : "false",
+          ),
+        );
+      });
+      draw();
+    </script>
+  </body>
+</html>
