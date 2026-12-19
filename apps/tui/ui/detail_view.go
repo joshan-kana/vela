@@ -30,7 +30,7 @@ func (m detailModel) View() string {
 		return centeredOverlay(behind.View(), popup, m.width, m.height)
 	}
 	if m.loading {
-		txt := m.loadingText
+		txt := terminalLine(m.loadingText)
 		if txt == "" {
 			txt = "Loading issue details..."
 		}

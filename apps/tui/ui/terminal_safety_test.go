@@ -37,6 +37,20 @@ func TestRemoteYouTrackTextCannotControlTerminal(t *testing.T) {
 		m.issues = []ytcli.Issue{{IDReadable: "TEST-1", Summary: payload}}
 		requireSafe(t, strings.Join(m.sectionLines(60, 18), "\n"))
 	})
+	t.Run("DetailLoading", func(t *testing.T) {
+		m := newDetailModel(nil, nil)
+		m.width, m.height = 80, 24
+		m.loading = true
+		m.loadingText = payload
+		requireSafe(t, m.View())
+	})
+	t.Run("DetailStatus", func(t *testing.T) {
+		m := newDetailModel(nil, nil)
+		m.width, m.height = 80, 24
+		m.issue = &ytcli.Issue{IDReadable: "TEST-1"}
+		m.statusMessage = payload
+		requireSafe(t, m.footerHelp())
+	})
 	t.Run("Metadata", func(t *testing.T) {
 		m := newDetailModel(nil, nil)
 		m.width, m.height = 80, 24

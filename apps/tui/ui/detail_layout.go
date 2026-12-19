@@ -49,7 +49,7 @@ func (m detailModel) readingPane() string {
 
 func (m detailModel) footerHelp() string {
 	if m.statusMessage != "" {
-		return StyleStatusMessage.Render(" " + m.statusMessage + " ")
+		return StyleStatusMessage.Render(" " + terminalLine(m.statusMessage) + " ")
 	}
 	switch m.mode {
 	case modeFieldList:
