@@ -100,7 +100,7 @@ func (c *Client) listIssueBundleFields(issueID string) ([]issueBundleField, erro
 	}
 
 	fields := "name,$type,projectCustomField(field(name),bundle(values(name)))"
-	apiURL := baseURL + "api/issues/" + issueID + "/customFields?fields=" + fields + "&$top=200"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(issueID) + "/customFields?fields=" + fields + "&$top=200"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -408,7 +408,7 @@ func (c *Client) findProjectCustomFieldBundle(projectID, fieldName string) (fiel
 		baseURL += "/"
 	}
 
-	apiURL := baseURL + "api/admin/projects/" + projectID + "/customFields?fields=id,field(name),bundle(id)&$top=200"
+	apiURL := baseURL + "api/admin/projects/" + escapePathSegment(projectID) + "/customFields?fields=id,field(name),bundle(id)&$top=200"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -471,7 +471,7 @@ func (c *Client) getProjectCustomFieldMeta(projectID, fieldName string) (*projec
 		baseURL += "/"
 	}
 
-	apiURL := baseURL + "api/admin/projects/" + projectID + "/customFields?fields=field(name,fieldType(id,isMultiValue))&$top=200"
+	apiURL := baseURL + "api/admin/projects/" + escapePathSegment(projectID) + "/customFields?fields=field(name,fieldType(id,isMultiValue))&$top=200"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -587,7 +587,7 @@ func (c *Client) listProjectBundleFieldNames(projectRef string) ([]string, error
 		baseURL += "/"
 	}
 
-	apiURL := baseURL + "api/admin/projects/" + projectID + "/customFields?fields=field(name),bundle(id)&$top=200"
+	apiURL := baseURL + "api/admin/projects/" + escapePathSegment(projectID) + "/customFields?fields=field(name),bundle(id)&$top=200"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -652,7 +652,7 @@ func (c *Client) ResolveBoardsFieldNameFromProject(projectRef string) (string, e
 		baseURL += "/"
 	}
 
-	apiURL := baseURL + "api/admin/projects/" + projectID + "/customFields?fields=field(name,fieldType(id,isMultiValue))&$top=200"
+	apiURL := baseURL + "api/admin/projects/" + escapePathSegment(projectID) + "/customFields?fields=field(name,fieldType(id,isMultiValue))&$top=200"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -786,7 +786,7 @@ func (c *Client) fetchBundleValues(projectID, fieldID, bundleID string) ([]strin
 	var err error
 
 	if fieldID != "" {
-		apiURL := baseURL + "api/admin/projects/" + projectID + "/customFields/" + fieldID + "/bundle/values?fields=name,archived,ordinal&$top=200"
+		apiURL := baseURL + "api/admin/projects/" + escapePathSegment(projectID) + "/customFields/" + escapePathSegment(fieldID) + "/bundle/values?fields=name,archived,ordinal&$top=200"
 		values, err = fetchFromURL(apiURL)
 		if err != nil && bundleID != "" {
 			values = nil
@@ -795,9 +795,9 @@ func (c *Client) fetchBundleValues(projectID, fieldID, bundleID string) ([]strin
 
 	if len(values) == 0 && bundleID != "" {
 		for _, bundlePath := range []string{
-			"api/admin/customFieldSettings/bundles/version/" + bundleID + "/values?fields=name,archived,ordinal&$top=200",
-			"api/admin/customFieldSettings/bundles/enum/" + bundleID + "/values?fields=name,archived,ordinal&$top=200",
-			"api/admin/customFieldSettings/bundles/ownedField/" + bundleID + "/values?fields=name,archived,ordinal&$top=200",
+			"api/admin/customFieldSettings/bundles/version/" + escapePathSegment(bundleID) + "/values?fields=name,archived,ordinal&$top=200",
+			"api/admin/customFieldSettings/bundles/enum/" + escapePathSegment(bundleID) + "/values?fields=name,archived,ordinal&$top=200",
+			"api/admin/customFieldSettings/bundles/ownedField/" + escapePathSegment(bundleID) + "/values?fields=name,archived,ordinal&$top=200",
 		} {
 			values, err = fetchFromURL(baseURL + bundlePath)
 			if err == nil && len(values) > 0 {

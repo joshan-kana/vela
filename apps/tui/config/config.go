@@ -272,11 +272,16 @@ func (cfg *Config) AutoIssueFields() bool {
 	return cfg.FieldsMode == "auto" || cfg.FieldsMode == "" && len(cfg.Fields) == 0
 }
 
-func defaultOpenCommand() string {
-	if runtime.GOOS == "darwin" {
+// DefaultOpenCommand returns the platform command used to open URLs and files.
+func DefaultOpenCommand() string {
+	switch runtime.GOOS {
+	case "darwin":
 		return "open"
+	case "windows":
+		return "rundll32 url.dll,FileProtocolHandler"
+	default:
+		return "xdg-open"
 	}
-	return "xdg-open"
 }
 
 // LoadLocalConfig reads writable preferences without requiring optional managed
@@ -326,7 +331,7 @@ func loadConfig() (*Config, error) {
 		FieldsMode:      "auto",
 		ActivityFilters: []string{"Comments"},
 		RenderMarkdown:  true,
-		BrowserCommand:  defaultOpenCommand(),
+		BrowserCommand:  DefaultOpenCommand(),
 		Theme:           "terminal",
 	}
 
@@ -375,7 +380,7 @@ func loadConfig() (*Config, error) {
 		needsWrite = true
 	}
 	if fileCfg.BrowserCommand == "" {
-		fileCfg.BrowserCommand = defaultOpenCommand()
+		fileCfg.BrowserCommand = DefaultOpenCommand()
 		needsWrite = true
 	}
 	if fileCfg.MaxIssues <= 0 {

@@ -21,7 +21,7 @@ func (c *Client) AddComment(id string, text string) error {
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + id + "/comments"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(id) + "/comments"
 
 	payload := map[string]string{
 		"text": text,
@@ -61,7 +61,7 @@ func (c *Client) UpdateComment(issueID string, commentID string, text string) er
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + issueID + "/comments/" + commentID
+	apiURL := baseURL + "api/issues/" + escapePathSegment(issueID) + "/comments/" + escapePathSegment(commentID)
 
 	payload := map[string]string{
 		"text": text,
@@ -99,7 +99,7 @@ func (c *Client) ListComments(id string) ([]Comment, error) {
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + id + "/comments?fields=id,text,created,author(login,fullName,email)"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(id) + "/comments?fields=id,text,created,author(login,fullName,email)"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {

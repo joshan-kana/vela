@@ -62,7 +62,7 @@ func (c *Client) ListProjectMembers(projectShortName string) ([]User, error) {
 	}
 
 	// Try the project-members endpoint (requires Read Project admin permission).
-	apiURL := baseURL + "api/admin/projects/" + projectID + "/members?fields=user(login,fullName)&$top=500"
+	apiURL := baseURL + "api/admin/projects/" + escapePathSegment(projectID) + "/members?fields=user(login,fullName)&$top=500"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {

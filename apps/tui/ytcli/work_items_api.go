@@ -18,7 +18,7 @@ func (c *Client) AddWorkItem(issueID string, dateMs int64, durationMinutes int, 
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + issueID + "/timeTracking/workItems"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(issueID) + "/timeTracking/workItems"
 
 	payload := map[string]interface{}{
 		"date": dateMs,

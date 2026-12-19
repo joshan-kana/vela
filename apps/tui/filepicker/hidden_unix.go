@@ -3,9 +3,12 @@
 
 package filepicker
 
-import "strings"
+import (
+	"path/filepath"
+	"strings"
+)
 
 // IsHidden reports whether a file is hidden or not.
-func IsHidden(file string) (bool, error) {
-	return strings.HasPrefix(file, "."), nil
+func IsHidden(path string) (bool, error) {
+	return strings.HasPrefix(filepath.Base(path), "."), nil
 }

@@ -3,10 +3,10 @@ package ui
 import (
 	"fmt"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/joshan-kana/vela/apps/tui/config"
 	"github.com/joshan-kana/vela/apps/tui/ytcli"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 )
@@ -86,9 +86,9 @@ func (m *detailModel) downloadAndOpenFileCmd(att ytcli.Attachment) tea.Cmd {
 
 		var cmd *exec.Cmd
 		destPath := ""
-		viewerName := "xdg-open"
-		if runtime.GOOS == "darwin" {
-			viewerName = "open"
+		viewerParts, err := splitCommand(config.DefaultOpenCommand())
+		if err != nil || len(viewerParts) == 0 {
+			viewerParts = []string{"xdg-open"}
 		}
 
 		if isImage && viewerSetting != "" {
@@ -130,10 +130,13 @@ func (m *detailModel) downloadAndOpenFileCmd(att ytcli.Attachment) tea.Cmd {
 				return result(fmt.Errorf("selected attachment is unavailable"))
 			}
 
-			parts := strings.Fields(viewerSetting)
+			parts, err := splitCommand(viewerSetting)
+			if err != nil {
+				return result(fmt.Errorf("invalid image_viewer command: %w", err))
+			}
 			if len(parts) > 0 {
-				viewerName = parts[0]
-				viewerBase := filepath.Base(viewerName)
+				viewerParts = parts
+				viewerBase := filepath.Base(viewerParts[0])
 				var args []string
 				switch viewerBase {
 				case "sxiv", "nsxiv":
@@ -159,9 +162,9 @@ func (m *detailModel) downloadAndOpenFileCmd(att ytcli.Attachment) tea.Cmd {
 						}
 					}
 				}
-				cmd = exec.Command(viewerName, args...)
+				cmd = exec.Command(viewerParts[0], args...)
 			} else {
-				cmd = exec.Command(viewerName, destPath)
+				cmd = exec.Command(viewerParts[0], append(viewerParts[1:], destPath)...)
 			}
 		} else {
 			var err error
@@ -169,11 +172,11 @@ func (m *detailModel) downloadAndOpenFileCmd(att ytcli.Attachment) tea.Cmd {
 			if err != nil {
 				return result(fmt.Errorf("failed to download attachment: %w", err))
 			}
-			cmd = exec.Command(viewerName, destPath)
+			cmd = exec.Command(viewerParts[0], append(viewerParts[1:], destPath)...)
 		}
 
 		if err := cmd.Start(); err != nil {
-			return result(fmt.Errorf("failed to open file with %s: %w", viewerName, err))
+			return result(fmt.Errorf("failed to open file with %s: %w", viewerParts[0], err))
 		}
 		go func() { _ = cmd.Wait() }()
 		return openFileFinishedMsg{request: request, fileName: att.Name, filePath: destPath}

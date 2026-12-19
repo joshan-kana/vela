@@ -134,7 +134,7 @@ func (c *Client) GetIssue(id string) (*Issue, error) {
 
 	params := url.Values{}
 	params.Set("fields", "id,idReadable,summary,description,resolved,project(id,name,shortName),customFields(id,name,value(id,name,fullName,login,presentation,text),$type),comments(id,text,created,author(login,fullName,email)),reporter(login,fullName,email),links(id,direction,linkType(name,localizedName,sourceToTarget,localizedSourceToTarget,targetToSource,localizedTargetToSource),issues(id,idReadable,summary,resolved,customFields(name,value(name),$type))),parent(id,issues(id,idReadable,summary,resolved)),subtasks(id,issues(id,idReadable,summary,resolved)),attachments(id,name,url,size),created,updated,updater(login,fullName,email)")
-	apiURL := fmt.Sprintf("%sapi/issues/%s?%s", baseURL, id, params.Encode())
+	apiURL := fmt.Sprintf("%sapi/issues/%s?%s", baseURL, escapePathSegment(id), params.Encode())
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -174,7 +174,7 @@ func (c *Client) UpdateIssueState(id string, state string) error {
 	}
 
 	// 1. Fetch details to discover State field name and bundle type
-	apiURL := baseURL + "api/issues/" + id + "?fields=customFields(id,name,value($type,name),$type)"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(id) + "?fields=customFields(id,name,value($type,name),$type)"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -230,7 +230,7 @@ func (c *Client) UpdateIssueState(id string, state string) error {
 	}
 
 	// 2. Perform updating request
-	postURL := baseURL + "api/issues/" + id + "?fields=id"
+	postURL := baseURL + "api/issues/" + escapePathSegment(id) + "?fields=id"
 
 	payload := map[string]interface{}{
 		"$type": "Issue",
@@ -339,7 +339,7 @@ func (c *Client) AssignIssue(id string, assignee string) error {
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + id
+	apiURL := baseURL + "api/issues/" + escapePathSegment(id)
 
 	var payload map[string]interface{}
 	if assignee == "" {
@@ -604,7 +604,7 @@ func (c *Client) updateIssuePayload(id string, payload map[string]interface{}, p
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + url.PathEscape(id)
+	apiURL := baseURL + "api/issues/" + escapePathSegment(id)
 
 	payloadBytes, err := json.Marshal(payload)
 	if err != nil {

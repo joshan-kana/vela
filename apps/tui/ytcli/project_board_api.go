@@ -88,7 +88,7 @@ func (c *Client) ListSprints(agileID string) ([]Sprint, error) {
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + fmt.Sprintf("api/agiles/%s/sprints?fields=id,name,start,finish,archived&$top=200", agileID)
+	apiURL := baseURL + fmt.Sprintf("api/agiles/%s/sprints?fields=id,name,start,finish,archived&$top=200", escapePathSegment(agileID))
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -123,7 +123,7 @@ func (c *Client) GetIssueSprints(issueID string) ([]Sprint, error) {
 		baseURL += "/"
 	}
 
-	apiURL := baseURL + "api/issues/" + issueID + "/sprints?fields=id,name,archived,agile(id,name)&$top=100"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(issueID) + "/sprints?fields=id,name,archived,agile(id,name)&$top=100"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -203,7 +203,7 @@ func (c *Client) UpdateIssueSprints(issueID, agileID string, sprintNames []strin
 		if _, keep := desired[name]; keep {
 			continue
 		}
-		delURL := fmt.Sprintf("%sapi/agiles/%s/sprints/%s/issues/%s", baseURL, agileID, sprintID, issueInternalID)
+		delURL := fmt.Sprintf("%sapi/agiles/%s/sprints/%s/issues/%s", baseURL, escapePathSegment(agileID), escapePathSegment(sprintID), escapePathSegment(issueInternalID))
 		delReq, err := c.newRequest(http.MethodDelete, delURL, nil)
 		if err != nil {
 			return err
@@ -236,7 +236,7 @@ func (c *Client) UpdateIssueSprints(issueID, agileID string, sprintNames []strin
 		if err != nil {
 			return err
 		}
-		addURL := fmt.Sprintf("%sapi/agiles/%s/sprints/%s/issues", baseURL, agileID, sprintID)
+		addURL := fmt.Sprintf("%sapi/agiles/%s/sprints/%s/issues", baseURL, escapePathSegment(agileID), escapePathSegment(sprintID))
 		addReq, err := c.newRequest(http.MethodPost, addURL, bytes.NewBuffer(payloadBytes))
 		if err != nil {
 			return err
@@ -331,7 +331,7 @@ func (c *Client) getIssueInternalID(issueID string) (string, error) {
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + issueID + "?fields=id"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(issueID) + "?fields=id"
 	req, err := c.newRequest(http.MethodGet, apiURL, nil)
 	if err != nil {
 		return "", err
@@ -368,7 +368,7 @@ func (c *Client) ListSprintIssues(agileID string, sprintID string) ([]Issue, err
 	}
 
 	fields := "issues(id,idReadable,summary,description,resolved,project(id,name,shortName),customFields(id,name,value(id,name,fullName,login,presentation,text),$type),comments(id,text,created,author(login,fullName,email)),reporter(login,fullName,email),created,updated,updater(login,fullName,email))"
-	apiURL := baseURL + fmt.Sprintf("api/agiles/%s/sprints/%s?fields=%s", agileID, sprintID, fields)
+	apiURL := baseURL + fmt.Sprintf("api/agiles/%s/sprints/%s?fields=%s", escapePathSegment(agileID), escapePathSegment(sprintID), fields)
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {

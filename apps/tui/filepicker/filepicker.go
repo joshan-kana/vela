@@ -295,7 +295,7 @@ func (m Model) readDir(path string, showHidden bool) tea.Cmd {
 
 		var sanitizedDirEntries []os.DirEntry
 		for _, dirEntry := range dirEntries {
-			isHidden, _ := IsHidden(dirEntry.Name())
+			isHidden, _ := IsHidden(filepath.Join(path, dirEntry.Name()))
 			if isHidden {
 				continue
 			}

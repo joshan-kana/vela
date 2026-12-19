@@ -20,6 +20,8 @@ func TestParseArguments(t *testing.T) {
 		{name: "long version", args: []string{"--version"}, info: "version"},
 		{name: "version subcommand", args: []string{"version"}, info: "version"},
 		{name: "unknown option", args: []string{"--something"}, bad: true},
+		{name: "invalid issue target", args: []string{"PROJ-123?query=abc"}, bad: true},
+		{name: "invalid URL target", args: []string{"https://youtrack.example/projects/PROJ"}, bad: true},
 		{name: "extra targets", args: []string{"PROJ-123", "PROJ-456"}, bad: true},
 		{name: "extra option", args: []string{"PROJ-123", "--version"}, bad: true},
 		{name: "extra help argument", args: []string{"--help", "PROJ-123"}, bad: true},

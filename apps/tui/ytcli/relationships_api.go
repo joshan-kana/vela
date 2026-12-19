@@ -23,7 +23,7 @@ func (c *Client) DeleteIssueLink(issueID string, linkID string, targetIssueID st
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + issueID + "/links/" + linkID + "/issues/" + targetIssueID
+	apiURL := baseURL + "api/issues/" + escapePathSegment(issueID) + "/links/" + escapePathSegment(linkID) + "/issues/" + escapePathSegment(targetIssueID)
 
 	req, err := c.newRequest("DELETE", apiURL, nil)
 	if err != nil {
@@ -93,7 +93,7 @@ func (c *Client) AddIssueLink(issueID string, linkTypeID string, targetIssueID s
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + issueID + "/links/" + linkTypeID + "/issues"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(issueID) + "/links/" + escapePathSegment(linkTypeID) + "/issues"
 
 	requestBody, err := json.Marshal(map[string]string{"id": targetIssueID})
 	if err != nil {

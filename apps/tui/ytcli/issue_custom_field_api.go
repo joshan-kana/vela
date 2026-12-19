@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/url"
 	"strings"
 )
 
@@ -23,7 +22,7 @@ func (c *Client) UpdateIssueCustomField(id string, fieldName string, value strin
 	}
 
 	// 1. Fetch details to discover custom field type and bundle element type
-	apiURL := baseURL + "api/issues/" + url.PathEscape(id) + "?fields=customFields(id,name,value($type,name,login),$type,projectCustomField(field(fieldType(id))))"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(id) + "?fields=customFields(id,name,value($type,name,login),$type,projectCustomField(field(fieldType(id))))"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -147,7 +146,7 @@ func (c *Client) UpdateIssueCustomField(id string, fieldName string, value strin
 		return &NotSentError{Err: err}
 	}
 
-	postURL := baseURL + "api/issues/" + url.PathEscape(id) + "?fields=id"
+	postURL := baseURL + "api/issues/" + escapePathSegment(id) + "?fields=id"
 	postReq, err := c.newRequest("POST", postURL, bytes.NewBuffer(payloadBytes))
 	if err != nil {
 		return &NotSentError{Err: err}
@@ -178,7 +177,7 @@ func (c *Client) UpdateIssueCustomFieldSet(id, fieldName string, values []string
 		baseURL += "/"
 	}
 
-	apiURL := baseURL + "api/issues/" + id + "?fields=project(id,shortName),customFields(id,name,value($type,name),$type)"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(id) + "?fields=project(id,shortName),customFields(id,name,value($type,name),$type)"
 
 	req, err := c.newRequest("GET", apiURL, nil)
 	if err != nil {
@@ -377,7 +376,7 @@ func (c *Client) UpdateIssueCustomFieldSet(id, fieldName string, values []string
 		return err
 	}
 
-	postURL := baseURL + "api/issues/" + id + "?fields=id"
+	postURL := baseURL + "api/issues/" + escapePathSegment(id) + "?fields=id"
 	postReq, err := c.newRequest("POST", postURL, bytes.NewBuffer(payloadBytes))
 	if err != nil {
 		return err
@@ -471,7 +470,7 @@ func (c *Client) UpdateIssueEstimation(id string, minutes int) error {
 		return err
 	}
 
-	postURL := baseURL + "api/issues/" + id + "?fields=id"
+	postURL := baseURL + "api/issues/" + escapePathSegment(id) + "?fields=id"
 	postReq, err := c.newRequest("POST", postURL, bytes.NewBuffer(payloadBytes))
 	if err != nil {
 		return err

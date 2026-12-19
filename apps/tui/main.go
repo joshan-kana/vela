@@ -29,6 +29,9 @@ func parseArguments(args []string) (target, info string, err error) {
 	if strings.HasPrefix(args[0], "-") {
 		return "", "", fmt.Errorf("unknown option %q", args[0])
 	}
+	if !ui.ValidIssueTarget(args[0]) {
+		return "", "", fmt.Errorf("invalid issue ID or URL %q", args[0])
+	}
 	return args[0], "", nil
 }
 

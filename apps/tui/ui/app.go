@@ -1385,6 +1385,21 @@ func extractIssueIDFromURL(val string) string {
 	return val
 }
 
+// ValidIssueTarget reports whether a command-line target is an issue ID or a
+// YouTrack issue URL that the TUI can route without interpreting extra path or
+// query text as part of an API request.
+func ValidIssueTarget(target string) bool {
+	if issueIDRegex.MatchString(target) {
+		return true
+	}
+	baseURL, issueID := parseYouTrackURL(target)
+	if issueID == "" || baseURL == "" {
+		return false
+	}
+	lower := strings.ToLower(baseURL)
+	return strings.HasPrefix(lower, "https://") || strings.HasPrefix(lower, "http://")
+}
+
 func (m *AppModel) openGlobalSearch() tea.Cmd {
 	m.searchShow = true
 	m.searchInInputMode = true

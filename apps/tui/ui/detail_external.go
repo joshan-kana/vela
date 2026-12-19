@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/joshan-kana/vela/apps/tui/config"
 	"github.com/joshan-kana/vela/apps/tui/ytcli"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 	"time"
 )
@@ -31,9 +31,14 @@ func insertAtCursor(ti textinput.Model, text string) textinput.Model {
 }
 
 func (m detailModel) openEditorCmd(content string, readOnly bool) tea.Cmd {
-	editorParts := strings.Fields(os.Getenv("EDITOR"))
+	editorParts, err := splitCommand(os.Getenv("EDITOR"))
+	if err != nil {
+		return func() tea.Msg {
+			return editorFinishedMsg{err: err}
+		}
+	}
 	if len(editorParts) == 0 {
-		editorParts = []string{"vim"}
+		editorParts = []string{defaultEditorCommand()}
 	}
 
 	prefix := "vela-comment-*.md"
@@ -183,7 +188,10 @@ type browserFinishedMsg struct {
 
 func (m detailModel) openPopupCmd(cmdStr string, urlStr string) tea.Cmd {
 	request := m.requestIdentity()
-	parts := strings.Fields(cmdStr)
+	parts, err := splitCommand(cmdStr)
+	if err != nil {
+		return func() tea.Msg { return popupFinishedMsg{request: request, err: err} }
+	}
 	if len(parts) == 0 {
 		return func() tea.Msg { return popupFinishedMsg{request: request, err: fmt.Errorf("empty command")} }
 	}
@@ -197,7 +205,10 @@ func (m detailModel) openPopupCmd(cmdStr string, urlStr string) tea.Cmd {
 
 func openBrowserCmd(request detailRequest, browserCmd string, urlStr string) tea.Cmd {
 	return func() tea.Msg {
-		parts := strings.Fields(browserCmd)
+		parts, err := splitCommand(browserCmd)
+		if err != nil {
+			return browserFinishedMsg{request: request, err: err, url: urlStr}
+		}
 		if len(parts) == 0 {
 			return browserFinishedMsg{request: request, err: fmt.Errorf("empty browser command"), url: urlStr}
 		}
@@ -252,17 +263,9 @@ func (m detailModel) openURL(urlStr string) (detailModel, tea.Cmd) {
 		return m, m.openPopupCmd(gitlabCmd, urlStr)
 	}
 
-	browserCmd := "xdg-open"
-	if runtime.GOOS == "darwin" {
-		browserCmd = "open"
-	}
+	browserCmd := config.DefaultOpenCommand()
 	if m.cfg != nil && m.cfg.BrowserCommand != "" {
 		browserCmd = m.cfg.BrowserCommand
-	}
-	if runtime.GOOS == "darwin" && browserCmd == "xdg-open" {
-		if _, err := exec.LookPath(browserCmd); err != nil {
-			browserCmd = "open"
-		}
 	}
 	m.loading = true
 	m.loadingText = "Opening URL..."

@@ -304,9 +304,14 @@ type editorFinishedMsg struct {
 }
 
 func (m formModel) openEditorCmd() tea.Cmd {
-	editorParts := strings.Fields(os.Getenv("EDITOR"))
+	editorParts, err := splitCommand(os.Getenv("EDITOR"))
+	if err != nil {
+		return func() tea.Msg {
+			return editorFinishedMsg{err: err}
+		}
+	}
 	if len(editorParts) == 0 {
-		editorParts = []string{"vim"}
+		editorParts = []string{defaultEditorCommand()}
 	}
 
 	tempFile, err := os.CreateTemp("", "vela-desc-*.md")

@@ -7,6 +7,7 @@ import (
 	"github.com/joshan-kana/vela/apps/tui/config"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -29,6 +30,13 @@ type schemaCache struct {
 	mu        sync.RWMutex
 	fields    map[string][]ChoiceField
 	fetchedAt map[string]time.Time
+}
+
+// escapePathSegment keeps caller-supplied identifiers from changing an API
+// path's structure. YouTrack IDs are normally safe, but the CLI accepts a
+// user-supplied issue target and every path segment should be encoded alike.
+func escapePathSegment(segment string) string {
+	return url.PathEscape(segment)
 }
 
 // Snapshot creates a request client with fixed credentials and the schema

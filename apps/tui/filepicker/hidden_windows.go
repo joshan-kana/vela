@@ -8,8 +8,8 @@ import (
 )
 
 // IsHidden reports whether a file is hidden or not.
-func IsHidden(file string) (bool, error) {
-	pointer, err := syscall.UTF16PtrFromString(file)
+func IsHidden(path string) (bool, error) {
+	pointer, err := syscall.UTF16PtrFromString(path)
 	if err != nil {
 		return false, err //nolint:wrapcheck
 	}

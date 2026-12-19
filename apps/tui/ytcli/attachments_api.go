@@ -115,7 +115,7 @@ func (c *Client) UploadAttachment(issueID string, filename string, content []byt
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + issueID + "/attachments"
+	apiURL := baseURL + "api/issues/" + escapePathSegment(issueID) + "/attachments"
 
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
@@ -170,7 +170,7 @@ func (c *Client) DeleteAttachment(issueID string, attachmentID string) error {
 	if !strings.HasSuffix(baseURL, "/") {
 		baseURL += "/"
 	}
-	apiURL := baseURL + "api/issues/" + issueID + "/attachments/" + attachmentID
+	apiURL := baseURL + "api/issues/" + escapePathSegment(issueID) + "/attachments/" + escapePathSegment(attachmentID)
 
 	req, err := c.newRequest("DELETE", apiURL, nil)
 	if err != nil {
