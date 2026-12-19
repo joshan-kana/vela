@@ -130,7 +130,10 @@ func configuredModifiedHelpHint(cfg *config.Config) string {
 func (m AppModel) modifiedHelpHint() string { return configuredModifiedHelpHint(m.cfg) }
 
 func (m AppModel) helpNeedsModifier() bool {
-
+	if m.state == stateGitHub {
+		return m.github.composer != reviewNoComposer || m.github.confirm != "" ||
+			m.github.findActive || m.github.busy || m.paletteShow
+	}
 	return m.childOwnsKeyboard() || m.isAnyInputFocused() ||
 		m.paletteShow || m.savedShow || m.searchShow
 }

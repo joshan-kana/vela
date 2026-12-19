@@ -46,3 +46,23 @@ func TestDefaultHelpAvailableInTextEditorWithoutStealingQuestionMark(t *testing.
 		t.Fatal("Help Escape leaked into the focused field editor")
 	}
 }
+
+func TestDefaultHelpAvailableFromGithubReviewComposer(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	m := NewAppModel("")
+	m.state = stateGitHub
+	m.github.composer = reviewGeneralComposer
+	if m.contextualHelpHint() != "Ctrl+Y" {
+		t.Fatal("GitHub composer has no reachable Help shortcut")
+	}
+	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyCtrlY})
+	m = next.(AppModel)
+	if !m.helpShow || m.github.composer != reviewGeneralComposer {
+		t.Fatal("GitHub Help took over or dismissed the composer")
+	}
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	m = next.(AppModel)
+	if m.helpShow || m.github.composer != reviewGeneralComposer {
+		t.Fatal("closing GitHub Help dismissed its composer")
+	}
+}

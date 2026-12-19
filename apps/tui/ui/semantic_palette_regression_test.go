@@ -1,9 +1,12 @@
 package ui
 
 import (
+	"strings"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
+	"github.com/joshan-kana/vela/apps/tui/github"
 	"github.com/joshan-kana/vela/apps/tui/ytcli"
 )
 
@@ -70,5 +73,41 @@ func TestIssueListCommandsCannotDivergeFromKeyboardActions(t *testing.T) {
 	app = next.(AppModel)
 	if !app.issues.searchMode {
 		t.Fatal("keyboard action did not share list search implementation")
+	}
+}
+
+func TestCompactHelpShowsCompleteActionDescriptions(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	app := NewAppModel("https://github.com/fake-org/unrelated/pull/81")
+	app.width, app.height = 45, 16
+	app.github.width, app.github.height = 41, 13
+	app.helpScroll = 2
+	output := stripAnsi(app.renderHelpPopup())
+	if !strings.Contains(output, "Browse changed files") {
+		t.Fatalf("compact help still truncates action descriptions: %q", output)
+	}
+	lines := strings.Split(output, "\n")
+	if len(lines) > 16 {
+		t.Fatalf("compact help spills beyond 16-row terminal: %d rows\n%s", len(lines), output)
+	}
+	for i, line := range lines {
+		if ansi.StringWidth(line) > 45 {
+			t.Fatalf("help line %d exceeds 45 columns: %d cells, %q", i, ansi.StringWidth(line), line)
+		}
+	}
+}
+
+func TestThreadJumpRespectsDeletedLeftSide(t *testing.T) {
+	m := reviewFixture(t)
+	oldLine := 40
+	m.threads = []github.Thread{{ID: "thread-deletion", Path: "src/remove.go", Line: &oldLine, DiffSide: "LEFT"}}
+	m.inThread = true
+	m.threadIndex = 0
+	m.files = []github.File{{Filename: "src/remove.go", Patch: "@@ -40,2 +40,1 @@\n-old\n remaining"}}
+	m.loaded["files"] = true
+	_ = m.openThreadSource()
+	if !m.inDiff || m.diff[m.selected].number != 40 || m.diff[m.selected].side != "LEFT" {
+		t.Fatalf("deleted-line review location was misinterpreted: %+v", m.diff)
 	}
 }

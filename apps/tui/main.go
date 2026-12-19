@@ -36,9 +36,9 @@ func parseArguments(args []string) (target, info string, err error) {
 }
 
 func printHelp() {
-	fmt.Printf("%s - Terminal workspace for YouTrack.\n\n", command)
-	fmt.Printf("Usage:\n  %s [<issue-id-or-url>]\n  %s --help\n  %s --version\n\n", command, command, command)
-	fmt.Printf("Examples:\n  %s             Open the dashboard\n  %s PROJ-123    Open an issue\n\n", command, command)
+	fmt.Printf("%s - Terminal workspace for YouTrack and GitHub reviews.\n\n", command)
+	fmt.Printf("Usage:\n  %s [<issue-id-or-url-or-pull-request>]\n  %s --help\n  %s --version\n\n", command, command, command)
+	fmt.Printf("Examples:\n  %s             Open the dashboard\n  %s PROJ-123    Open an issue\n  %s org/repo#42  Review a pull request\n\n", command, command, command)
 	fmt.Println("Flags:")
 	fmt.Println("  -h, --help     Show this help message and exit")
 	fmt.Println("  -v, --version  Show version information and exit")

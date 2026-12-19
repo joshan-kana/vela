@@ -19,6 +19,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/joshan-kana/vela/apps/tui/config"
+	"github.com/joshan-kana/vela/apps/tui/github"
 	"github.com/joshan-kana/vela/apps/tui/statefile"
 	"github.com/joshan-kana/vela/apps/tui/ytcli"
 )
@@ -180,6 +181,44 @@ func TestQuickRecoveryRequiresExactExecutionIdentity(t *testing.T) {
 	saved, exists, err := readQuickAction(client, "CASE-8")
 	if err != nil || !exists || saved.AttemptID != "second" {
 		t.Fatalf("newer action was lost: %+v %v %v", saved, exists, err)
+	}
+}
+
+func TestGitHubDraftRejectsStaleEditorsAndPreservesUncertainOutcome(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	ref := github.Ref{Owner: "example", Repo: "repo", Number: 31}
+	first := newGithubModel()
+	first.account, first.ref = "reviewer", ref
+	first.draft.Body = "Unconfirmed approval"
+	first.uncertain = "review"
+	if err := first.saveDraft(); err != nil {
+		t.Fatal(err)
+	}
+
+	second := newGithubModel()
+	second.account, second.ref = "reviewer", ref
+	second.pull = &github.Pull{Number: 31, Head: github.Head{SHA: "abc"}}
+	if err := second.restoreDraft(); err != nil {
+		t.Fatal(err)
+	}
+	first.draft.Body = "First terminal's subsequent change"
+	if err := first.saveDraft(); err != nil {
+		t.Fatal(err)
+	}
+	second.draft.Body = "Stale second terminal"
+	second.uncertain = ""
+	if err := second.saveDraft(); err == nil {
+		t.Fatal("stale GitHub editor overwrote the unknown write outcome")
+	}
+
+	restored := newGithubModel()
+	restored.account, restored.ref = "reviewer", ref
+	restored.pull = &github.Pull{Number: 31, Head: github.Head{SHA: "abc"}}
+	if err := restored.restoreDraft(); err != nil {
+		t.Fatal(err)
+	}
+	if restored.uncertain != "review" || restored.draft.Body != first.draft.Body {
+		t.Fatalf("GitHub recovery was lost: uncertain=%q body=%q", restored.uncertain, restored.draft.Body)
 	}
 }
 

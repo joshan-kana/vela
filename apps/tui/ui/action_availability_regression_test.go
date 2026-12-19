@@ -7,6 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/joshan-kana/vela/apps/tui/config"
+	"github.com/joshan-kana/vela/apps/tui/github"
 	"github.com/joshan-kana/vela/apps/tui/ytcli"
 )
 
@@ -26,6 +27,20 @@ func TestModalHelpHidesUnreachableActions(t *testing.T) {
 	m = next.(AppModel)
 	if !m.helpShow {
 		t.Fatal("modified Help must remain available inside a modal")
+	}
+}
+
+func TestGitHubComposerHelpOmitsOtherActions(t *testing.T) {
+	cfg := &config.Config{Keybindings: map[string][]string{"global.help": {"ctrl+y"}}}
+	m := AppModel{state: stateGitHub, cfg: cfg}
+	m.github.ref = github.Ref{Owner: "independent", Repo: "library", Number: 9}
+	m.github.pull = &github.Pull{State: "open", Head: github.Head{SHA: "sha"}, User: github.User{Login: "author"}}
+	m.github.account = "reviewer"
+	m.github.composer = reviewGeneralComposer
+	for _, entry := range m.helpEntries() {
+		if entry.meaning == "Approve pull request" || entry.meaning == "Merge pull request with confirmation" {
+			t.Fatalf("GitHub composer Help advertises unreachable action: %s", entry.meaning)
+		}
 	}
 }
 

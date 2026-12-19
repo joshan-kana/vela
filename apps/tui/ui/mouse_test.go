@@ -5,6 +5,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/joshan-kana/vela/apps/tui/config"
+	"github.com/joshan-kana/vela/apps/tui/github"
 	"github.com/joshan-kana/vela/apps/tui/ytcli"
 	"strings"
 	"testing"
@@ -54,6 +55,50 @@ func TestDetailTabClicksRespectKeyboardOwnership(t *testing.T) {
 	next, _ = m.handleMouse(leftClick(8, 4))
 	if next.(AppModel).detail.mode != modeFieldList || next.(AppModel).detail.activeViewport != 1 {
 		t.Fatal("underlying issue received a modal click")
+	}
+}
+
+func TestGitHubMouseUsesVisibleTabsWithoutMutatingReview(t *testing.T) {
+	m := AppModel{state: stateGitHub, width: 80, height: 24, cfg: &config.Config{}}
+	m.github = newGithubModel()
+	m.github.width = 76
+	m.github.height = 21
+	m.github.ref = github.Ref{Owner: "fixture", Repo: "source", Number: 6}
+	m.github.pull = &github.Pull{State: "open"}
+	next, _ := m.handleMouse(leftClick(21, 2))
+	if next.(AppModel).github.pane != reviewFiles {
+		t.Fatal("Files tab click did not open Files pane")
+	}
+	m = next.(AppModel)
+	m.github.confirm = "merge"
+	next, _ = m.handleMouse(leftClick(3, 2))
+	if next.(AppModel).github.pane != reviewFiles {
+		t.Fatal("click escaped GitHub confirmation")
+	}
+}
+
+func TestMouseSelectsGitHubReviewRowsWithoutChangingHiddenRecords(t *testing.T) {
+	m := AppModel{state: stateGitHub, width: 80, height: 24, cfg: &config.Config{}}
+	m.github = newGithubModel()
+	m.github.width, m.github.height = 76, 21
+	m.github.ref = github.Ref{Owner: "fixture", Repo: "source", Number: 6}
+	m.github.pull = &github.Pull{State: "open"}
+	m.github.pane = reviewFiles
+	m.github.files = []github.File{{Filename: "one.go", Patch: "@@ -1 +1 @@\n-old\n+new"}, {Filename: "two.go", Patch: "@@ -2 +2 @@\n-before\n+after"}}
+	m.github.loaded["files"] = true
+	next, _ := m.handleMouse(leftClick(12, 6))
+	m = next.(AppModel)
+	if m.github.selected != 1 || m.github.inDiff {
+		t.Fatalf("click did not select the second visible file: selected=%d inDiff=%t", m.github.selected, m.github.inDiff)
+	}
+	next, _ = m.handleMouse(leftClick(12, 6))
+	m = next.(AppModel)
+	if !m.github.inDiff || m.github.fileIndex != 1 {
+		t.Fatalf("clicking selected file did not open its diff: selected=%d file=%d", m.github.selected, m.github.fileIndex)
+	}
+	next, _ = m.handleMouse(leftClick(12, 22))
+	if next.(AppModel).github.fileIndex != 1 {
+		t.Fatal("click beyond loaded content changed the selected review file")
 	}
 }
 
