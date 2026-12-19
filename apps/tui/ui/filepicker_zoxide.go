@@ -272,7 +272,7 @@ func (z zoxideOverlay) render(termW, termH int) string {
 	case z.loading:
 		lines = append(lines, fitANSILine(dimStyle.Render("Loading…"), innerW))
 	case z.errText != "":
-		lines = append(lines, fitANSILine(errStyle.Render(z.errText), innerW))
+		lines = append(lines, fitANSILine(errStyle.Render(terminalLine(z.errText)), innerW))
 	case len(z.paths) == 0:
 		lines = append(lines, fitANSILine(dimStyle.Render("No matching directories"), innerW))
 	default:
@@ -286,7 +286,7 @@ func (z zoxideOverlay) render(termW, termH int) string {
 			end = len(z.paths)
 		}
 		for i := start; i < end; i++ {
-			path := z.paths[i]
+			path := terminalLine(z.paths[i])
 			var line string
 			if i == sel {
 				line = selStyle.Render("▸ " + path)

@@ -223,7 +223,7 @@ func (m detailModel) updateWorkEntryMode(msg tea.KeyMsg, client *ytcli.Client) (
 		}
 		// Submit
 		dateVal := m.trackTimeDateInput.Value()
-		t, err := time.Parse("2006-01-02", dateVal)
+		t, err := time.ParseInLocation("2006-01-02", dateVal, time.Local)
 		if err != nil {
 			m.trackTimeError = fmt.Sprintf("invalid date: %v", err)
 			return m, nil
@@ -295,7 +295,7 @@ func (m detailModel) updateWorkEntryMode(msg tea.KeyMsg, client *ytcli.Client) (
 			return m, nil
 		}
 		m.trackTimeDateInput, cmd = m.trackTimeDateInput.Update(msg)
-		if parsed, err := time.Parse("2006-01-02", m.trackTimeDateInput.Value()); err == nil {
+		if parsed, err := time.ParseInLocation("2006-01-02", m.trackTimeDateInput.Value(), time.Local); err == nil {
 			m.trackTimeDate = parsed
 		}
 		return m, cmd

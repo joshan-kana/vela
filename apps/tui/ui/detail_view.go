@@ -827,7 +827,7 @@ func (m detailModel) renderFilePickerPopup() string {
 	fpView.WriteString(lipgloss.NewStyle().
 		Foreground(lipgloss.Color(ColorSubtext)).
 		Background(lipgloss.Color(ColorSurface)).
-		Render("Dir: "+m.filepicker.CurrentDirectory) + "\n\n")
+		Render("Dir: "+terminalLine(m.filepicker.CurrentDirectory)) + "\n\n")
 
 	fpView.WriteString(m.filepicker.View())
 

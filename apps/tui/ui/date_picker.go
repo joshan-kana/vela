@@ -17,7 +17,7 @@ import (
 func calendarDateUTC(timestamp int64) time.Time { return time.UnixMilli(timestamp).UTC() }
 
 func calendarDayUTC(day time.Time) time.Time {
-	return time.Date(day.Year(), day.Month(), day.Day(), 12, 0, 0, 0, time.UTC)
+	return ytcli.CalendarDayUTC(day)
 }
 
 func sameDateValue(a, b *int64) bool {

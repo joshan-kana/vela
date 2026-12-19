@@ -21,6 +21,13 @@ func periodPresentation(minutes int64) string {
 	return strings.Join(parts, " ")
 }
 
+// CalendarDayUTC returns the UTC timestamp representation used by YouTrack
+// date-only fields. Anchoring the calendar day at noon UTC keeps the civil date
+// stable across workstation timezone offsets.
+func CalendarDayUTC(day time.Time) time.Time {
+	return time.Date(day.Year(), day.Month(), day.Day(), 12, 0, 0, 0, time.UTC)
+}
+
 // ParseScalarValue converts a typed project-field input into its YouTrack
 // request value. Form editors and configured quick actions use the same rules.
 func ParseScalarValue(kind, input string) (any, error) {
@@ -35,7 +42,7 @@ func ParseScalarValue(kind, input string) (any, error) {
 		if err != nil {
 			return nil, fmt.Errorf("enter a date like 2026-12-13")
 		}
-		return date.UnixMilli(), nil
+		return CalendarDayUTC(date).UnixMilli(), nil
 	case "integer":
 		n, err := strconv.ParseInt(input, 10, 64)
 		if err != nil {

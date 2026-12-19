@@ -92,7 +92,7 @@ func TestQuickActionCustomFieldWritesUseYouTrackValueTypes(t *testing.T) {
 		{name: "integer", fieldType: "SimpleIssueCustomField", fieldKind: "integer", existing: `null`, value: "41", want: float64(41)},
 		{name: "float", fieldType: "SimpleIssueCustomField", fieldKind: "float", existing: `null`, value: "2.5", want: float64(2.5)},
 		{name: "string", fieldType: "SimpleIssueCustomField", fieldKind: "string", existing: `null`, value: "example", want: "example"},
-		{name: "date", fieldType: "DateIssueCustomField", existing: `null`, value: "2026-12-14", want: float64(time.Date(2026, 12, 14, 0, 0, 0, 0, time.UTC).UnixMilli())},
+		{name: "date", fieldType: "DateIssueCustomField", existing: `null`, value: "2026-12-14", want: float64(time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC).UnixMilli())},
 		{name: "date and time", fieldType: "SimpleIssueCustomField", fieldKind: "date and time", existing: `null`, value: "2026-12-14T12:00:00Z", want: float64(time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC).UnixMilli())},
 		{name: "clear user", fieldType: "SingleUserIssueCustomField", existing: `null`, clear: true},
 		{name: "unsupported multi", fieldType: "MultiEnumIssueCustomField", existing: `null`, value: "X", unsupported: true},

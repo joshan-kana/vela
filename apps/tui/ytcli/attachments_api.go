@@ -14,6 +14,29 @@ import (
 	"time"
 )
 
+// attachmentURLAllowed permits HTTPS, the configured server's own origin even
+// when that server is plain HTTP (for example a LAN-hosted YouTrack), and
+// loopback HTTP used by local development.
+func attachmentURLAllowed(serverURL, target *url.URL) bool {
+	if target == nil {
+		return false
+	}
+	if target.Scheme == "https" {
+		return true
+	}
+	if target.Scheme != "http" {
+		return false
+	}
+	if serverURL != nil && serverURL.Scheme == "http" && strings.EqualFold(serverURL.Host, target.Host) {
+		return true
+	}
+	switch target.Hostname() {
+	case "localhost", "127.0.0.1", "::1":
+		return true
+	}
+	return false
+}
+
 func (c *Client) DownloadAttachment(attachmentURL string, destPath string) error {
 	c = c.Snapshot()
 	if c.baseURL == "" || c.token == "" {
@@ -41,7 +64,7 @@ func (c *Client) DownloadAttachment(attachmentURL string, destPath string) error
 		return err
 	}
 	allowed := func(u *url.URL) bool {
-		return u.Scheme == "https" || (u.Scheme == "http" && (u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1" || u.Hostname() == "::1"))
+		return attachmentURLAllowed(serverURL, u)
 	}
 	if !allowed(targetURL) {
 		return errors.New("attachment URL requires HTTPS outside local development")

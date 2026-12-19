@@ -3,6 +3,7 @@ package ytcli
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
@@ -54,5 +55,49 @@ func TestExternalAttachmentDoesNotReceiveBearer(t *testing.T) {
 	}
 	if header != "" {
 		t.Fatal("bearer leaked to external attachment server")
+	}
+}
+
+func TestAttachmentURLPolicyAllowsConfiguredPlainHTTPServer(t *testing.T) {
+	server, err := url.Parse("http://youtrack.home:8080")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, raw := range []string{
+		"http://youtrack.home:8080/api/files/1",
+		"https://cdn.example.test/asset",
+		"http://localhost:9000/asset",
+	} {
+		target, err := url.Parse(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !attachmentURLAllowed(server, target) {
+			t.Errorf("expected %s to be allowed", raw)
+		}
+	}
+	for _, raw := range []string{
+		"http://evil.example.test/asset",
+		"http://youtrack.home.evil.example.test:8080/asset",
+		"ftp://youtrack.home:8080/asset",
+	} {
+		target, err := url.Parse(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if attachmentURLAllowed(server, target) {
+			t.Errorf("expected %s to be rejected", raw)
+		}
+	}
+	httpsServer, err := url.Parse("https://youtrack.example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	target, err := url.Parse("http://youtrack.example.test/asset")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if attachmentURLAllowed(httpsServer, target) {
+		t.Error("HTTPS server origin should not allow HTTP downgrade")
 	}
 }

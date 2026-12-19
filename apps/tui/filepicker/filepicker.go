@@ -15,6 +15,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/dustin/go-humanize"
+	"github.com/joshan-kana/vela/apps/tui/terminaltext"
 )
 
 type SortBy int
@@ -96,6 +97,7 @@ type errorMsg struct {
 
 type readDirMsg struct {
 	id      int
+	dir     string
 	entries []os.DirEntry
 }
 
@@ -290,7 +292,7 @@ func (m Model) readDir(path string, showHidden bool) tea.Cmd {
 		sortEntries(dirEntries, m.SortBy, m.SortOrder)
 
 		if showHidden {
-			return readDirMsg{id: m.id, entries: dirEntries}
+			return readDirMsg{id: m.id, dir: path, entries: dirEntries}
 		}
 
 		var sanitizedDirEntries []os.DirEntry
@@ -301,7 +303,7 @@ func (m Model) readDir(path string, showHidden bool) tea.Cmd {
 			}
 			sanitizedDirEntries = append(sanitizedDirEntries, dirEntry)
 		}
-		return readDirMsg{id: m.id, entries: sanitizedDirEntries}
+		return readDirMsg{id: m.id, dir: path, entries: sanitizedDirEntries}
 	}
 }
 
@@ -331,15 +333,45 @@ func (m *Model) SetHeight(height int) {
 	}
 }
 
+// clampSelection keeps the cursor and visible window valid when a directory
+// contains fewer entries than the previous view.
+func (m *Model) clampSelection() {
+	if len(m.files) == 0 {
+		m.selected, m.min, m.max = 0, 0, 0
+		return
+	}
+	if m.selected < 0 {
+		m.selected = 0
+	}
+	if m.selected >= len(m.files) {
+		m.selected = len(m.files) - 1
+	}
+	page := max(0, m.height-1)
+	if m.selected < m.min {
+		m.min = m.selected
+		m.max = min(len(m.files)-1, m.min+page)
+	} else if m.selected > m.max {
+		m.max = m.selected
+		m.min = max(0, m.max-page)
+	}
+	if m.max >= len(m.files) {
+		m.max = len(m.files) - 1
+	}
+	if m.min > m.max {
+		m.min = m.max
+	}
+}
+
 // Update handles user interactions within the file picker model.
 func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case readDirMsg:
-		if msg.id != m.id {
+		if msg.id != m.id || filepath.Clean(msg.dir) != filepath.Clean(m.CurrentDirectory) {
 			break
 		}
 		m.files = msg.entries
 		m.max = max(m.max, m.height-1)
+		m.clampSelection()
 	case tea.WindowSizeMsg:
 		if m.AutoHeight {
 			m.height = msg.Height - marginBottom
@@ -432,7 +464,7 @@ func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 			}
 			return m, m.readDir(m.CurrentDirectory, m.ShowHidden)
 		case key.Matches(msg, m.KeyMap.Open):
-			if len(m.files) == 0 {
+			if m.selected < 0 || m.selected >= len(m.files) {
 				break
 			}
 
@@ -490,13 +522,18 @@ func (m Model) View() string {
 		}
 
 		var symlinkPath string
-		info, _ := f.Info()
+		info, err := f.Info()
+		if err != nil {
+			continue
+		}
 		isSymlink := info.Mode()&os.ModeSymlink != 0
 		size := strings.Replace(humanize.Bytes(uint64(info.Size())), " ", "", 1) //nolint:gosec
 		name := f.Name()
+		displayName := terminaltext.Line(name)
 
 		if isSymlink {
 			symlinkPath, _ = filepath.EvalSymlinks(filepath.Join(m.CurrentDirectory, name))
+			symlinkPath = terminaltext.Line(symlinkPath)
 		}
 
 		disabled := !m.canSelect(name) && !f.IsDir()
@@ -509,7 +546,7 @@ func (m Model) View() string {
 			if m.ShowSize {
 				selected += fmt.Sprintf("%"+strconv.Itoa(m.Styles.FileSize.GetWidth())+"s", size)
 			}
-			selected += " " + name
+			selected += " " + displayName
 			if isSymlink {
 				selected += " → " + symlinkPath
 			}
@@ -531,7 +568,7 @@ func (m Model) View() string {
 			style = m.Styles.DisabledFile
 		}
 
-		fileName := style.Render(name)
+		fileName := style.Render(displayName)
 		s.WriteString(m.Styles.Cursor.Render(" "))
 		if isSymlink {
 			fileName += " → " + symlinkPath
@@ -581,6 +618,9 @@ func (m Model) didSelectFile(msg tea.Msg) (bool, string) {
 	case tea.KeyMsg:
 		// If the msg does not match the Select keymap then this could not have been a selection.
 		if !key.Matches(msg, m.KeyMap.Select) {
+			return false, ""
+		}
+		if m.selected < 0 || m.selected >= len(m.files) {
 			return false, ""
 		}
 
